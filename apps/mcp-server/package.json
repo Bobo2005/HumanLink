@@ -1,0 +1,28 @@
+{
+  "name": "@humanlink/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "test": "tsc && node --test dist/guard.test.js"
+  },
+  "dependencies": {
+    "@humanlink/api": "0.1.0",
+    "@humanlink/concordium": "0.1.0",
+    "@humanlink/payments": "0.1.0",
+    "@humanlink/shared": "0.1.0",
+    "dotenv": "^16.4.7",
+    "zod": "^3.24.1"
+  }
+}

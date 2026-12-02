@@ -1,0 +1,13 @@
+{
+  "agentId": "ccd-agent-001",
+  "name": "HumanLink Primary Agent",
+  "badgeId": "vbc-testnet-ccd-agent-001",
+  "verifiedByConcordium": true,
+  "network": "testnet",
+  "mcpEndpoint": "http://localhost:3001/mcp",
+  "a2aEndpoint": "http://localhost:3000/.well-known/agent.json",
+  "walletAddress": "3vDYvikztoDg7v2re9uZ36WTG8fNBLU4fpEjTZhRh1oTVMD8sW",
+  "policyVersion": 1,
+  "policyHash": "sha256:4e22c08e06d1f95f88e7670a0195660d89122eaebb1d8d16eab5c3bfd0773993",
+  "updatedAt": "2026-12-02T13:08:17.859Z"
+}

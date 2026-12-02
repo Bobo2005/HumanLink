@@ -1,0 +1,35 @@
+{
+  "name": "humanlink",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HumanLink - Runtime Policy & Accountability Layer for AI Agents on Concordium Testnet",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p tsconfig.scripts.json",
+    "build": "npm run build -w @humanlink/shared && npm run build -w @humanlink/concordium && npm run build -w @humanlink/payments && npm run build -w @humanlink/api && npm run build -w @humanlink/mcp-server && npm run build -w @humanlink/demo-agent && npm run build -w @humanlink/web",
+    "test": "npm run test --workspaces --if-present",
+    "setup:testnet": "tsx scripts/setup-testnet.ts",
+    "register:agent": "tsx scripts/register-agent.ts",
+    "test:payment": "tsx scripts/test-sponsored-payment.ts",
+    "test:receipt": "tsx scripts/test-receipt.ts",
+    "seed:receipts": "tsx scripts/seed-receipts.ts",
+    "dev:api": "tsx apps/api/src/index.ts",
+    "dev:mcp": "tsx apps/mcp-server/src/index.ts",
+    "dev:web": "npm run dev -w @humanlink/web",
+    "demo:before": "tsx apps/demo-agent/src/index.ts --mode=before",
+    "demo:after": "tsx apps/demo-agent/src/index.ts --mode=after"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@concordium/web-sdk": "^12.0.3",
+    "@grpc/grpc-js": "^1.14.7",
+    "dotenv": "^18.0.10"
+  }
+}

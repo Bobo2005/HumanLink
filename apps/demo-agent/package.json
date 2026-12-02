@@ -1,0 +1,23 @@
+{
+  "name": "@humanlink/demo-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "demo:before": "tsx src/index.ts --mode=before",
+    "demo:after": "tsx src/index.ts --mode=after",
+    "test": "tsc && node --test dist/agent.test.js"
+  },
+  "dependencies": {
+    "@humanlink/api": "0.1.0",
+    "@humanlink/concordium": "0.1.0",
+    "@humanlink/mcp-server": "0.1.0",
+    "@humanlink/payments": "0.1.0",
+    "@humanlink/shared": "0.1.0",
+    "dotenv": "^16.4.7"
+  }
+}

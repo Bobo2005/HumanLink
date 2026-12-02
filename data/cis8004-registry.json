@@ -1,0 +1,32 @@
+{
+  "network": "testnet",
+  "contractAddress": "<12802,0>",
+  "agents": {
+    "ccd-agent-001": {
+      "agentId": "ccd-agent-001",
+      "name": "HumanLink Primary Agent",
+      "role": "primary",
+      "walletAddress": "3vDYvikztoDg7v2re9uZ36WTG8fNBLU4fpEjTZhRh1oTVMD8sW",
+      "ownerAddress": "3Nfv3stEqBvpTPwRuQTWE4B8NnkjbcAot9fNmgmfjRGdhdhnoz",
+      "badgeId": "vbc-testnet-ccd-agent-001",
+      "did": "did:ccd:testnet:3vDYvikztoDg7v2re9uZ36WTG8fNBLU4fpEjTZhRh1oTVMD8sW",
+      "verifiedByConcordium": true,
+      "contractAddress": "<12802,0>",
+      "explorerContractUrl": "https://ccdexplorer.io/testnet/contract/12802/0",
+      "registeredAt": "2026-12-02T13:08:17.388Z"
+    },
+    "ccd-agent-vendor-01": {
+      "agentId": "ccd-agent-vendor-01",
+      "name": "HumanLink Verified Vendor",
+      "role": "counterparty",
+      "walletAddress": "3Bt2cjgdcM9CoBxMPNvJS7AULPyfxTJVnND3CTFYnYRyYptnYa",
+      "ownerAddress": "3Nfv3stEqBvpTPwRuQTWE4B8NnkjbcAot9fNmgmfjRGdhdhnoz",
+      "badgeId": "vbc-testnet-ccd-agent-vendor-01",
+      "did": "did:ccd:testnet:3Bt2cjgdcM9CoBxMPNvJS7AULPyfxTJVnND3CTFYnYRyYptnYa",
+      "verifiedByConcordium": true,
+      "contractAddress": "<12802,0>",
+      "explorerContractUrl": "https://ccdexplorer.io/testnet/contract/12802/0",
+      "registeredAt": "2026-12-02T13:08:17.857Z"
+    }
+  }
+}

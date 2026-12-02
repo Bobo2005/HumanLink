@@ -41,6 +41,12 @@ const DEFAULT_POLICY_STATE_PATH = join(
   "policy-state.local.json"
 );
 
+const BOOTSTRAP_POLICY_STATE_PATH = join(
+  process.cwd(),
+  "data",
+  "policy-state.json"
+);
+
 export class PolicyStore {
   private readonly statePath: string;
   private readonly agentCardPath: string;
@@ -53,10 +59,16 @@ export class PolicyStore {
   }
 
   private loadState(): PolicyStoreState {
-    if (!existsSync(this.statePath)) {
-      return { policies: {}, receipts: {} };
+    if (existsSync(this.statePath)) {
+      return JSON.parse(readFileSync(this.statePath, "utf8")) as PolicyStoreState;
     }
-    return JSON.parse(readFileSync(this.statePath, "utf8")) as PolicyStoreState;
+    if (
+      this.statePath === DEFAULT_POLICY_STATE_PATH &&
+      existsSync(BOOTSTRAP_POLICY_STATE_PATH)
+    ) {
+      return JSON.parse(readFileSync(BOOTSTRAP_POLICY_STATE_PATH, "utf8")) as PolicyStoreState;
+    }
+    return { policies: {}, receipts: {} };
   }
 
   private saveState(): void {

@@ -49,6 +49,12 @@ const DEFAULT_STATE_PATH = join(
   "cis8004-registry.local.json"
 );
 
+const BOOTSTRAP_REGISTRY_PATH = join(
+  process.cwd(),
+  "data",
+  "cis8004-registry.json"
+);
+
 function parseMcpResponseBody(rawText: string): Record<string, unknown> | null {
   const trimmed = rawText.trim();
   if (!trimmed) return null;
@@ -312,14 +318,17 @@ export async function queryCis8004OnChain(
 }
 
 export function loadRegistryState(statePath = DEFAULT_STATE_PATH): RegistryStateFile {
-  if (!existsSync(statePath)) {
-    return {
-      network: "testnet",
-      contractAddress: "<12802,0>",
-      agents: {},
-    };
+  if (existsSync(statePath)) {
+    return JSON.parse(readFileSync(statePath, "utf8")) as RegistryStateFile;
   }
-  return JSON.parse(readFileSync(statePath, "utf8")) as RegistryStateFile;
+  if (statePath === DEFAULT_STATE_PATH && existsSync(BOOTSTRAP_REGISTRY_PATH)) {
+    return JSON.parse(readFileSync(BOOTSTRAP_REGISTRY_PATH, "utf8")) as RegistryStateFile;
+  }
+  return {
+    network: "testnet",
+    contractAddress: "<12802,0>",
+    agents: {},
+  };
 }
 
 export function saveRegistryState(

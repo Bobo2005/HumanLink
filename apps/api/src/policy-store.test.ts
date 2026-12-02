@@ -266,4 +266,53 @@ describe("Policy Engine API, Versioning & Kill Switch", () => {
       );
     }
   });
+
+  it("lists and registers agents via GET/POST /api/agents", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "humanlink-agents-"));
+    tempDirs.push(dir);
+    const store = new PolicyStore({
+      statePath: join(dir, "policy-state.json"),
+      agentCardPath: join(dir, "agent-card.json"),
+    });
+    const registryStatePath = join(dir, "cis8004-registry.json");
+
+    const server = createApiServer(store, { registryStatePath });
+    await new Promise<void>((resolve) => server.listen(0, resolve));
+    const port = (server.address() as AddressInfo).port;
+    const baseUrl = `http://127.0.0.1:${port}`;
+
+    try {
+      const registerRes = await fetch(`${baseUrl}/api/agents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          agentId: "ccd-agent-treasury",
+          name: "Treasury Bot",
+          maxAmountCcd: 25,
+          verifiedCounterpartyOnly: true,
+          requiredZkpAttribute: "jurisdiction:EU_EEA",
+        }),
+      });
+      assert.equal(registerRes.status, 201);
+      const created = (await registerRes.json()) as {
+        agent: { agentId: string; badgeId: string; activePolicy: { maxAmountCcd: number } };
+      };
+      assert.equal(created.agent.agentId, "ccd-agent-treasury");
+      assert.equal(created.agent.badgeId, "vbc-testnet-ccd-agent-treasury");
+      assert.equal(created.agent.activePolicy.maxAmountCcd, 25);
+
+      const listRes = await fetch(`${baseUrl}/agents`);
+      assert.equal(listRes.status, 200);
+      const listed = (await listRes.json()) as {
+        count: number;
+        agents: Array<{ agentId: string; name: string }>;
+      };
+      assert.ok(listed.agents.some((a) => a.agentId === "ccd-agent-001"));
+      assert.ok(listed.agents.some((a) => a.agentId === "ccd-agent-treasury" && a.name === "Treasury Bot"));
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        server.close((err) => (err ? reject(err) : resolve()))
+      );
+    }
+  });
 });

@@ -211,6 +211,11 @@ export class PolicyStore {
     return [...(this.state.receipts[agentId] ?? [])];
   }
 
+  listAgentIds(): string[] {
+    this.state = this.loadState();
+    return Object.keys(this.state.policies);
+  }
+
   getAuditBundle(agentId: string): AuditBundle {
     const overview = this.getAgentState(agentId);
     const receipts = this.getReceipts(agentId);

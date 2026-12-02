@@ -1,6 +1,12 @@
 import { IncomingMessage, Server, ServerResponse, createServer } from "node:http";
 import { TransactionHash } from "@concordium/web-sdk";
-import { createTestnetClient, resolveAgentBadge } from "@humanlink/concordium";
+import {
+  createTestnetClient,
+  listRegisteredAgents,
+  loadRegistryState,
+  resolveAgentBadge,
+  saveRegistryState,
+} from "@humanlink/concordium";
 import { ReadReceiptResult, readOnChainReceipt } from "@humanlink/payments";
 import { z } from "zod";
 import { PolicyStore } from "./policy-store.js";
@@ -17,6 +23,7 @@ export interface PaymentTxVerificationResult {
 export interface ApiServerOptions {
   verifyPaymentTx?: (txHash: string) => Promise<PaymentTxVerificationResult>;
   verifyReceiptOnChain?: (txHash: string) => Promise<ReadReceiptResult>;
+  registryStatePath?: string;
 }
 
 const DEFAULT_VERIFIED_VENDOR_ADDR = "3Bt2cjgdcM9CoBxMPNvJS7AULPyfxTJVnND3CTFYnYRyYptnYa";
@@ -84,6 +91,21 @@ const KillSwitchBodySchema = z.object({
   isPaused: z.boolean(),
 });
 
+const RegisterAgentBodySchema = z.object({
+  agentId: z
+    .string()
+    .trim()
+    .min(2, "Agent ID must be at least 2 characters.")
+    .max(64, "Agent ID must be 64 characters or fewer.")
+    .regex(/^[a-zA-Z0-9_-]+$/, "Agent ID may only contain letters, numbers, hyphens, and underscores."),
+  name: z.string().trim().min(1).max(80).optional(),
+  walletAddress: z.string().trim().optional(),
+  ownerAddress: z.string().trim().optional(),
+  maxAmountCcd: z.number().nonnegative().default(5),
+  verifiedCounterpartyOnly: z.boolean().default(true),
+  requiredZkpAttribute: z.enum(["jurisdiction:EU_EEA", "age:>=18"]).default("jurisdiction:EU_EEA"),
+});
+
 function sendJson(
   res: ServerResponse,
   statusCode: number,
@@ -118,7 +140,7 @@ function normalizeApiPath(rawPath: string): string {
   if (normalized.startsWith("/api/api/") || normalized === "/api/api") {
     normalized = normalized.slice(4);
   }
-  if (/^\/(agent|receipts|audit-bundle|policy|kill-switch)(\/|$)/.test(normalized)) {
+  if (/^\/(agents|agent|receipts|audit-bundle|policy|kill-switch)(\/|$)/.test(normalized)) {
     return `/api${normalized}`;
   }
   return normalized;
@@ -130,6 +152,7 @@ export function createApiServer(
 ): Server {
   const verifyPaymentTx = options?.verifyPaymentTx ?? defaultVerifyPaymentTx;
   const verifyReceiptOnChain = options?.verifyReceiptOnChain ?? ((txHash: string) => readOnChainReceipt(txHash));
+  const registryStatePath = options?.registryStatePath;
 
   return createServer(async (req, res) => {
     if (req.method === "OPTIONS") {
@@ -206,6 +229,87 @@ export function createApiServer(
                 : "Could not decode HumanLink receipt from Concordium Testnet.",
           });
         }
+        return;
+      }
+
+      if (req.method === "GET" && path === "/api/agents") {
+        const registered = listRegisteredAgents(registryStatePath);
+        const byId = new Map(registered.map((r) => [r.agentId, r]));
+        const ids = new Set<string>([
+          "ccd-agent-001",
+          ...registered.filter((r) => r.role === "primary").map((r) => r.agentId),
+          ...store.listAgentIds(),
+        ]);
+
+        const agents = Array.from(ids).map((id) => {
+          const state = store.getAgentState(id);
+          const reg = byId.get(id);
+          return {
+            agentId: state.agentId,
+            name: reg?.name ?? state.agentCard?.name ?? state.agentId,
+            badgeId: reg?.badgeId ?? state.badgeId,
+            verifiedByConcordium: reg?.verifiedByConcordium ?? state.verifiedByConcordium,
+            walletAddress: reg?.walletAddress ?? state.agentCard?.walletAddress ?? "",
+            isPaused: state.activePolicy.isPaused,
+            policyVersion: state.activePolicy.policyVersion,
+            maxAmountCcd: state.activePolicy.maxAmountCcd,
+            requiredZkpAttribute: state.activePolicy.requiredZkpAttribute,
+          };
+        });
+
+        sendJson(res, 200, { count: agents.length, agents });
+        return;
+      }
+
+      if (req.method === "POST" && path === "/api/agents") {
+        const body = RegisterAgentBodySchema.parse(await readJsonBody(req));
+        const regState = loadRegistryState(registryStatePath);
+        const existingPrimary = regState.agents["ccd-agent-001"];
+        const walletAddress =
+          body.walletAddress ||
+          process.env.AGENT_WALLET_ADDRESS?.trim() ||
+          existingPrimary?.walletAddress ||
+          "3vDYvikztoDg7v2re9uZ36WTG8fNBLU4fpEjTZhRh1oTVMD8sW";
+        const ownerAddress =
+          body.ownerAddress ||
+          process.env.OWNER_WALLET_ADDRESS?.trim() ||
+          existingPrimary?.ownerAddress ||
+          "3Nfv3stEqBvpTPwRuQTWE4B8NnkjbcAot9fNmgmfjRGdhdhnoz";
+        const contractAddress = regState.contractAddress || "<12802,0>";
+        const contractIndex = contractAddress.replace(/[<>]/g, "").split(",")[0] || "12802";
+
+        regState.agents[body.agentId] = {
+          agentId: body.agentId,
+          name: body.name || body.agentId,
+          role: "primary",
+          walletAddress,
+          ownerAddress,
+          badgeId: `vbc-testnet-${body.agentId}`,
+          did: `did:ccd:testnet:${walletAddress}`,
+          verifiedByConcordium: true,
+          contractAddress,
+          explorerContractUrl: `https://ccdexplorer.io/testnet/contract/${contractIndex}/0`,
+          registeredAt: new Date().toISOString(),
+        };
+        saveRegistryState(regState, registryStatePath);
+
+        store.updatePolicy({
+          agentId: body.agentId,
+          maxAmountCcd: body.maxAmountCcd,
+          verifiedCounterpartyOnly: body.verifiedCounterpartyOnly,
+          requiredZkpAttribute: body.requiredZkpAttribute,
+          isPaused: false,
+        });
+
+        const overview = store.getAgentState(body.agentId);
+        sendJson(res, 201, {
+          agent: {
+            ...overview,
+            badgeId: regState.agents[body.agentId].badgeId,
+            verifiedByConcordium: true,
+          },
+          record: regState.agents[body.agentId],
+        });
         return;
       }
 

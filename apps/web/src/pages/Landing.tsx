@@ -13,26 +13,26 @@ export default function Landing() {
 
       <section className="px-6 pb-24 pt-12 text-center">
         <h2 className="mx-auto max-w-[760px] text-[56px] leading-[1.1] md:text-[68px]">Agents move fast.<br />Guardrails haven’t.</h2>
-        <p className="mx-auto mt-8 max-w-[860px] text-xl leading-8">Agents already pay APIs and each other on their own, yet nothing proves who stands behind them. Prompts are soft, there is no emergency stop, and no audit trail would satisfy EU AI Act Article 12.</p>
+        <p className="mx-auto mt-8 max-w-[860px] text-xl leading-8">AI agents already pay for tools and services on their own, yet nothing proves who stands behind them. Instructions can be ignored, there is no emergency stop, and there is no clear audit trail for regulators.</p>
 
         <div className="mx-auto mt-16 max-w-[1200px] overflow-hidden rounded-2xl bg-night p-8 text-left text-white md:p-14">
-          <p className="font-sans text-2xl text-white">Every pay_with_guard call is checked in this order</p>
+          <p className="font-sans text-2xl text-white">Every payment is checked in 4 steps before it goes through</p>
           <ol className="mt-8 grid gap-4 md:grid-cols-4">
             {[
-              ["Kill switch", "Paused agents are blocked at once.", "ERR_AGENT_PAUSED"],
-              ["Verified badge", "Payees must hold a CIS-8004 badge.", "ERR_UNVERIFIED_COUNTERPARTY"],
-              ["ZKP attribute", "Jurisdiction or age proven with no personal data.", "ERR_ZKP_ATTRIBUTE_FAILED"],
-              ["Spending limit", "Amounts over the cap are refused.", "ERR_LIMIT_EXCEEDED"],
+              ["Kill switch", "Paused agents are stopped immediately.", "Blocked instantly"],
+              ["Verified recipient", "Only verified businesses and agents can get paid.", "Unverified recipients blocked"],
+              ["Privacy check", "Proves region or age without sharing personal info.", "Zero-knowledge verified"],
+              ["Spending limit", "Payments over your limit are automatically refused.", "Over-limit refused"],
             ].map(([t, d, e], i) => (
               <li key={t} className="rounded-2xl border border-white/15 p-5">
                 <span className="text-sm text-white/60">Step {i + 1}</span>
                 <h3 className="mt-2 text-2xl text-white">{t}</h3>
                 <p className="mt-2 text-white/75">{d}</p>
-                <code className="mt-4 block text-xs text-brand">{e}</code>
+                <span className="mt-4 block text-xs font-medium text-brand">{e}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-8 text-white/75">Approved payments settle on Concordium Testnet with $0 gas for the user and write a receipt of 256 bytes or less.</p>
+          <p className="mt-8 text-white/75">Approved payments settle on Concordium with $0 network fees and save a permanent, tamper-proof receipt on-chain.</p>
         </div>
 
         <div className="mt-12 flex flex-wrap justify-center gap-4">

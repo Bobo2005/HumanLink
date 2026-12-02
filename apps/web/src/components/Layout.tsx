@@ -27,10 +27,10 @@ export default function Layout() {
         <div className="absolute -right-24 top-0 hidden h-[560px] w-[560px] opacity-70 md:block"><NetworkSphere dark /></div>
         <div className="relative px-6 pt-28 md:px-[320px]">
           <h2 className="max-w-[560px] text-[44px] font-light leading-[1.15] text-white md:text-5xl">Accountability has always been the hardest problem in autonomy.</h2>
-          <h2 className="mt-24 max-w-[480px] text-[44px] font-light leading-[1.15] text-white md:ml-[700px] md:text-5xl">Runtime policy lets agents act like verified people at work.</h2>
+          <h2 className="mt-24 max-w-[480px] text-[44px] font-light leading-[1.15] text-white md:ml-[700px] md:text-5xl">Live spending rules let AI agents work as safely as verified team members.</h2>
         </div>
         <div className="relative mt-56 flex flex-wrap items-end justify-between gap-6 px-6 pb-24 md:px-20">
-          <div><Logo light /><p className="mt-6 text-sm text-white">2026 humanlink. Built on Concordium Testnet.</p></div>
+          <div><Logo light /><p className="mt-6 text-sm text-white">2026 humanlink. Built on Concordium.</p></div>
           <div className="flex flex-col items-end gap-4 text-sm"><div className="flex gap-6"><Link to="/explorer">Explorer</Link><Link to="/dashboard">Dashboard</Link></div></div>
         </div>
       </footer>

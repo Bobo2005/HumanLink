@@ -13,6 +13,25 @@ export type AgentInfo = {
   agentId: string; badgeId: string; verifiedByConcordium: boolean; network: string;
   agentCard: unknown; activePolicy: Policy; policyHistory: Policy[];
 };
+export type AgentSummary = {
+  agentId: string;
+  name: string;
+  badgeId: string;
+  verifiedByConcordium: boolean;
+  walletAddress?: string;
+  isPaused: boolean;
+  policyVersion: number;
+  maxAmountCcd: number;
+  requiredZkpAttribute: Policy["requiredZkpAttribute"];
+};
+export type RegisterAgentInput = {
+  agentId: string;
+  name?: string;
+  walletAddress?: string;
+  maxAmountCcd: number;
+  verifiedCounterpartyOnly: boolean;
+  requiredZkpAttribute: Policy["requiredZkpAttribute"];
+};
 export type Receipt = {
   receiptId: string; agentId: string; actionHash: string; policyVersion: number; policyHash: string;
   counterpartyBadgeId: string; zkpVerified: boolean; amountCcd: number; sponsoredTx: boolean;
@@ -29,6 +48,10 @@ const post = (body: unknown): RequestInit => ({
 });
 
 export const normalizeAgentId = (v: string) => v.trim().replace(/^vbc-testnet-/, "");
+export const listAgents = () =>
+  j<{ count: number; agents: AgentSummary[] }>("/api/agents").then((r) => r.agents);
+export const registerAgent = (b: RegisterAgentInput) =>
+  j<{ agent: AgentInfo }>("/api/agents", post(b));
 export const getAgent = (id: string) => j<AgentInfo>(`/api/agent/${encodeURIComponent(id)}`);
 export const getReceipts = (id: string) =>
   j<{ agentId: string; receipts: Receipt[] }>(`/api/receipts/${encodeURIComponent(id)}`).then((r) => r.receipts);
@@ -61,5 +84,6 @@ export type OnChainVerifyResult = {
 
 export const auditBundleUrl = (id: string) => `${API_BASE}/api/audit-bundle/${encodeURIComponent(id)}`;
 export const agentCardUrl = () => `${API_BASE}/.well-known/agent.json`;
+export const mcpEndpointUrl = () => `${API_BASE}/mcp`;
 export const verifyReceiptOnChain = (txHash: string) =>
   j<OnChainVerifyResult>(`/api/receipts/verify/${encodeURIComponent(txHash)}`);

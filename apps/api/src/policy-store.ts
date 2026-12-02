@@ -1,3 +1,4 @@
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
@@ -12,9 +13,18 @@ import {
 } from "@humanlink/shared";
 import { resolveAgentBadge } from "@humanlink/concordium";
 
+export type AgentRole = "owner" | "compliance_officer";
+
+export interface AgentAccessControl {
+  ownerAddress?: string;
+  complianceOfficers: string[];
+}
+
 export interface PolicyStoreState {
   policies: Record<string, Policy[]>;
   receipts: Record<string, Receipt[]>;
+  ownerKeys?: Record<string, string>;
+  roles?: Record<string, AgentAccessControl>;
 }
 
 export interface AgentOverview {
@@ -214,6 +224,118 @@ export class PolicyStore {
   listAgentIds(): string[] {
     this.state = this.loadState();
     return Object.keys(this.state.policies);
+  }
+
+  hasOwnerKey(agentId: string): boolean {
+    this.state = this.loadState();
+    return Boolean(this.state.ownerKeys?.[agentId]);
+  }
+
+  issueOwnerKey(agentId: string): string {
+    this.state = this.loadState();
+    const rawKey = `hl_own_${randomBytes(24).toString("hex")}`;
+    const hash = createHash("sha256").update(rawKey).digest("hex");
+    this.state.ownerKeys = { ...(this.state.ownerKeys ?? {}), [agentId]: hash };
+    this.saveState();
+    return rawKey;
+  }
+
+  verifyOwnerKey(agentId: string, providedKey?: string): boolean {
+    this.state = this.loadState();
+    const expectedHash = this.state.ownerKeys?.[agentId];
+    if (!expectedHash) {
+      return true;
+    }
+    if (!providedKey || !providedKey.trim()) {
+      return false;
+    }
+    const providedHash = createHash("sha256").update(providedKey.trim()).digest("hex");
+    const a = Buffer.from(expectedHash, "hex");
+    const b = Buffer.from(providedHash, "hex");
+    if (a.length !== b.length) {
+      return false;
+    }
+    return timingSafeEqual(a, b);
+  }
+
+  getAgentAccess(agentId: string): AgentAccessControl {
+    this.state = this.loadState();
+    const existing = this.state.roles?.[agentId];
+    return {
+      ownerAddress: existing?.ownerAddress,
+      complianceOfficers: [...(existing?.complianceOfficers ?? [])],
+    };
+  }
+
+  hasAccessControl(agentId: string): boolean {
+    this.state = this.loadState();
+    return Boolean(this.state.ownerKeys?.[agentId] || this.state.roles?.[agentId]?.ownerAddress);
+  }
+
+  setAgentOwner(agentId: string, ownerAddress: string): AgentAccessControl {
+    this.state = this.loadState();
+    const current = this.state.roles?.[agentId] ?? { complianceOfficers: [] };
+    const updated: AgentAccessControl = {
+      ownerAddress: ownerAddress.trim(),
+      complianceOfficers: current.complianceOfficers.filter((w) => w !== ownerAddress.trim()),
+    };
+    this.state.roles = { ...(this.state.roles ?? {}), [agentId]: updated };
+    this.saveState();
+    return updated;
+  }
+
+  addComplianceOfficer(agentId: string, walletAddress: string): AgentAccessControl {
+    this.state = this.loadState();
+    const clean = walletAddress.trim();
+    const current = this.state.roles?.[agentId] ?? { complianceOfficers: [] };
+    const officers = new Set(current.complianceOfficers);
+    if (clean && clean !== current.ownerAddress) {
+      officers.add(clean);
+    }
+    const updated: AgentAccessControl = {
+      ownerAddress: current.ownerAddress,
+      complianceOfficers: Array.from(officers),
+    };
+    this.state.roles = { ...(this.state.roles ?? {}), [agentId]: updated };
+    this.saveState();
+    return updated;
+  }
+
+  removeComplianceOfficer(agentId: string, walletAddress: string): AgentAccessControl {
+    this.state = this.loadState();
+    const clean = walletAddress.trim();
+    const current = this.state.roles?.[agentId] ?? { complianceOfficers: [] };
+    const updated: AgentAccessControl = {
+      ownerAddress: current.ownerAddress,
+      complianceOfficers: current.complianceOfficers.filter((w) => w !== clean),
+    };
+    this.state.roles = { ...(this.state.roles ?? {}), [agentId]: updated };
+    this.saveState();
+    return updated;
+  }
+
+  getRoleForWallet(agentId: string, walletAddress?: string): AgentRole | null {
+    if (!walletAddress) return null;
+    const clean = walletAddress.trim();
+    if (!clean) return null;
+    const access = this.getAgentAccess(agentId);
+    if (access.ownerAddress === clean) return "owner";
+    if (access.complianceOfficers.includes(clean)) return "compliance_officer";
+    return null;
+  }
+
+  listAgentsForWallet(walletAddress: string): Array<{ agentId: string; role: AgentRole }> {
+    this.state = this.loadState();
+    const clean = walletAddress.trim();
+    const results: Array<{ agentId: string; role: AgentRole }> = [];
+    for (const [agentId, access] of Object.entries(this.state.roles ?? {})) {
+      if (access.ownerAddress === clean) {
+        results.push({ agentId, role: "owner" });
+      } else if (access.complianceOfficers.includes(clean)) {
+        results.push({ agentId, role: "compliance_officer" });
+      }
+    }
+    return results;
   }
 
   getAuditBundle(agentId: string): AuditBundle {

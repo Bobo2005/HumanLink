@@ -296,10 +296,65 @@ describe("Policy Engine API, Versioning & Kill Switch", () => {
       assert.equal(registerRes.status, 201);
       const created = (await registerRes.json()) as {
         agent: { agentId: string; badgeId: string; activePolicy: { maxAmountCcd: number } };
+        ownerKey: string;
       };
       assert.equal(created.agent.agentId, "ccd-agent-treasury");
       assert.equal(created.agent.badgeId, "vbc-testnet-ccd-agent-treasury");
       assert.equal(created.agent.activePolicy.maxAmountCcd, 25);
+      assert.match(created.ownerKey, /^hl_own_[a-f0-9]{48}$/);
+
+      // Duplicate registration by another user must be rejected (409)
+      const dupRes = await fetch(`${baseUrl}/api/agents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agentId: "ccd-agent-treasury", maxAmountCcd: 999 }),
+      });
+      assert.equal(dupRes.status, 409);
+
+      // Editing policy or toggling kill switch without owner key must fail (403)
+      const unauthPolicyRes = await fetch(`${baseUrl}/api/policy`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agentId: "ccd-agent-treasury", maxAmountCcd: 100 }),
+      });
+      assert.equal(unauthPolicyRes.status, 403);
+
+      const badKeyKillRes = await fetch(`${baseUrl}/api/kill-switch`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-OWNER-KEY": "hl_own_wrong" },
+        body: JSON.stringify({ agentId: "ccd-agent-treasury", isPaused: true }),
+      });
+      assert.equal(badKeyKillRes.status, 403);
+
+      // Verify owner endpoint rejects wrong key and accepts valid key
+      const badVerify = await fetch(`${baseUrl}/api/agents/verify-owner`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agentId: "ccd-agent-treasury", ownerKey: "hl_own_wrong" }),
+      });
+      assert.equal(badVerify.status, 403);
+
+      const goodVerify = await fetch(`${baseUrl}/api/agents/verify-owner`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agentId: "ccd-agent-treasury", ownerKey: created.ownerKey }),
+      });
+      assert.equal(goodVerify.status, 200);
+
+      // With valid X-OWNER-KEY, policy edit & kill switch succeed (200)
+      const authPolicyRes = await fetch(`${baseUrl}/api/policy`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-OWNER-KEY": created.ownerKey },
+        body: JSON.stringify({ agentId: "ccd-agent-treasury", maxAmountCcd: 12 }),
+      });
+      assert.equal(authPolicyRes.status, 200);
+
+      const authKillRes = await fetch(`${baseUrl}/api/kill-switch`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-OWNER-KEY": created.ownerKey },
+        body: JSON.stringify({ agentId: "ccd-agent-treasury", isPaused: true }),
+      });
+      assert.equal(authKillRes.status, 200);
 
       const listRes = await fetch(`${baseUrl}/agents`);
       assert.equal(listRes.status, 200);
@@ -309,6 +364,157 @@ describe("Policy Engine API, Versioning & Kill Switch", () => {
       };
       assert.ok(listed.agents.some((a) => a.agentId === "ccd-agent-001"));
       assert.ok(listed.agents.some((a) => a.agentId === "ccd-agent-treasury" && a.name === "Treasury Bot"));
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        server.close((err) => (err ? reject(err) : resolve()))
+      );
+    }
+  });
+
+  it("enforces Concordium Wallet signature auth and Owner / Compliance Officer RBAC", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "humanlink-rbac-"));
+    tempDirs.push(dir);
+    const store = new PolicyStore({
+      statePath: join(dir, "policy-state.json"),
+      agentCardPath: join(dir, "agent-card.json"),
+    });
+    const registryStatePath = join(dir, "cis8004-registry.json");
+
+    const ownerAddr = "3Nfv3stEqBvpTPwRuQTWE4B8NnkjbcAot9fNmgmfjRGdhdhnoz";
+    const officerAddr = "3Bt2cjgdcM9CoBxMPNvJS7AULPyfxTJVnND3CTFYnYRyYptnYa";
+    const strangerAddr = "3vDYvikztoDg7v2re9uZ36WTG8fNBLU4fpEjTZhRh1oTVMD8sW";
+
+    const server = createApiServer(store, {
+      registryStatePath,
+      authSessionSecret: "test-session-secret",
+      verifyWalletSignature: async ({ signature }) => signature?.["0"]?.["0"] === "valid-sig",
+    });
+
+    await new Promise<void>((resolve) => server.listen(0, resolve));
+    const port = (server.address() as AddressInfo).port;
+    const baseUrl = `http://127.0.0.1:${port}`;
+
+    async function signIn(accountAddress: string): Promise<string> {
+      const chRes = await fetch(`${baseUrl}/api/auth/challenge`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accountAddress }),
+      });
+      assert.equal(chRes.status, 200);
+      const ch = (await chRes.json()) as { nonce: string };
+
+      const vRes = await fetch(`${baseUrl}/api/auth/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accountAddress,
+          nonce: ch.nonce,
+          signature: { "0": { "0": "valid-sig" } },
+        }),
+      });
+      assert.equal(vRes.status, 200);
+      const v = (await vRes.json()) as { token: string };
+      return v.token;
+    }
+
+    try {
+      const ownerToken = await signIn(ownerAddr);
+      const officerToken = await signIn(officerAddr);
+      const strangerToken = await signIn(strangerAddr);
+
+      // 1. Owner registers an agent -> bound to ownerAddr
+      const regRes = await fetch(`${baseUrl}/api/agents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerToken}` },
+        body: JSON.stringify({ agentId: "ccd-agent-rbac", name: "RBAC Agent", maxAmountCcd: 10 }),
+      });
+      assert.equal(regRes.status, 201);
+
+      // 2. Stranger wallet is blocked (403) from policy edits and kill switch
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/api/policy`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${strangerToken}` },
+            body: JSON.stringify({ agentId: "ccd-agent-rbac", maxAmountCcd: 500 }),
+          })
+        ).status,
+        403
+      );
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/api/kill-switch`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${strangerToken}` },
+            body: JSON.stringify({ agentId: "ccd-agent-rbac", isPaused: true }),
+          })
+        ).status,
+        403
+      );
+
+      // 3. Owner adds officerAddr as Compliance Officer
+      const addOfficerRes = await fetch(`${baseUrl}/api/agents/ccd-agent-rbac/roles`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerToken}` },
+        body: JSON.stringify({ action: "add", walletAddress: officerAddr }),
+      });
+      assert.equal(addOfficerRes.status, 200);
+
+      // 4. Compliance Officer CAN edit policy and trigger kill switch
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/api/policy`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${officerToken}` },
+            body: JSON.stringify({ agentId: "ccd-agent-rbac", maxAmountCcd: 3 }),
+          })
+        ).status,
+        200
+      );
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/api/kill-switch`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${officerToken}` },
+            body: JSON.stringify({ agentId: "ccd-agent-rbac", isPaused: true }),
+          })
+        ).status,
+        200
+      );
+
+      // 5. Compliance Officer CANNOT manage roles (403)
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/api/agents/ccd-agent-rbac/roles`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${officerToken}` },
+            body: JSON.stringify({ action: "add", walletAddress: strangerAddr }),
+          })
+        ).status,
+        403
+      );
+
+      // 6. Owner removes officerAddr -> officer is immediately blocked (403)
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/api/agents/ccd-agent-rbac/roles`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerToken}` },
+            body: JSON.stringify({ action: "remove", walletAddress: officerAddr }),
+          })
+        ).status,
+        200
+      );
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/api/policy`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${officerToken}` },
+            body: JSON.stringify({ agentId: "ccd-agent-rbac", maxAmountCcd: 99 }),
+          })
+        ).status,
+        403
+      );
     } finally {
       await new Promise<void>((resolve, reject) =>
         server.close((err) => (err ? reject(err) : resolve()))

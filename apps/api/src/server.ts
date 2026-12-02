@@ -1,5 +1,5 @@
 import { IncomingMessage, Server, ServerResponse, createServer } from "node:http";
-import { TransactionHash } from "@concordium/web-sdk";
+import { AccountAddress, AccountTransactionSignature, TransactionHash } from "@concordium/web-sdk";
 import {
   createTestnetClient,
   listRegisteredAgents,
@@ -9,6 +9,7 @@ import {
 } from "@humanlink/concordium";
 import { ReadReceiptResult, readOnChainReceipt } from "@humanlink/payments";
 import { z } from "zod";
+import { VerifyWalletSignatureFn, WalletAuthManager } from "./auth.js";
 import { PolicyStore } from "./policy-store.js";
 
 export interface PaymentTxVerificationResult {
@@ -24,6 +25,8 @@ export interface ApiServerOptions {
   verifyPaymentTx?: (txHash: string) => Promise<PaymentTxVerificationResult>;
   verifyReceiptOnChain?: (txHash: string) => Promise<ReadReceiptResult>;
   registryStatePath?: string;
+  verifyWalletSignature?: VerifyWalletSignatureFn;
+  authSessionSecret?: string;
 }
 
 const DEFAULT_VERIFIED_VENDOR_ADDR = "3Bt2cjgdcM9CoBxMPNvJS7AULPyfxTJVnND3CTFYnYRyYptnYa";
@@ -106,6 +109,41 @@ const RegisterAgentBodySchema = z.object({
   requiredZkpAttribute: z.enum(["jurisdiction:EU_EEA", "age:>=18"]).default("jurisdiction:EU_EEA"),
 });
 
+const VerifyOwnerBodySchema = z.object({
+  agentId: z.string().trim().min(1),
+  ownerKey: z.string().trim().optional(),
+});
+
+const AuthChallengeBodySchema = z.object({
+  accountAddress: z.string().trim().min(20, "Enter a valid Concordium Testnet wallet address."),
+});
+
+const AuthVerifyBodySchema = z.object({
+  accountAddress: z.string().trim().min(20),
+  nonce: z.string().trim().min(8),
+  signature: z.record(z.string(), z.record(z.string(), z.string())),
+});
+
+const UpdateRoleBodySchema = z.object({
+  action: z.enum(["add", "remove", "claim_owner"]),
+  walletAddress: z.string().trim().min(20, "Enter a valid Concordium Testnet wallet address.").optional(),
+});
+
+function extractOwnerKey(req: IncomingMessage): string | undefined {
+  const header = req.headers["x-owner-key"];
+  if (typeof header === "string" && header.trim()) return header.trim();
+  if (Array.isArray(header) && header[0]?.trim()) return header[0].trim();
+  return undefined;
+}
+
+function extractBearerToken(req: IncomingMessage): string | undefined {
+  const auth = req.headers.authorization;
+  if (typeof auth === "string" && auth.toLowerCase().startsWith("bearer ")) {
+    return auth.slice(7).trim();
+  }
+  return undefined;
+}
+
 function sendJson(
   res: ServerResponse,
   statusCode: number,
@@ -117,7 +155,7 @@ function sendJson(
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-PAYMENT-TX, X-402-PAYMENT-PROOF",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-OWNER-KEY, X-PAYMENT-TX, X-402-PAYMENT-PROOF",
     ...extraHeaders,
   });
   res.end(payload);
@@ -140,7 +178,7 @@ function normalizeApiPath(rawPath: string): string {
   if (normalized.startsWith("/api/api/") || normalized === "/api/api") {
     normalized = normalized.slice(4);
   }
-  if (/^\/(agents|agent|receipts|audit-bundle|policy|kill-switch)(\/|$)/.test(normalized)) {
+  if (/^\/(auth|agents|agent|receipts|audit-bundle|policy|kill-switch)(\/|$)/.test(normalized)) {
     return `/api${normalized}`;
   }
   return normalized;
@@ -153,6 +191,39 @@ export function createApiServer(
   const verifyPaymentTx = options?.verifyPaymentTx ?? defaultVerifyPaymentTx;
   const verifyReceiptOnChain = options?.verifyReceiptOnChain ?? ((txHash: string) => readOnChainReceipt(txHash));
   const registryStatePath = options?.registryStatePath;
+  const authManager = new WalletAuthManager({
+    secret: options?.authSessionSecret,
+    verifyWalletSignature: options?.verifyWalletSignature,
+  });
+
+  function authorizeAgent(
+    req: IncomingMessage,
+    agentId: string,
+    required: "owner" | "editor"
+  ): { allowed: boolean; role: "owner" | "compliance_officer" | "demo" | null; walletAddress?: string } {
+    const session = authManager.verifySessionToken(extractBearerToken(req));
+    const ownerKey = extractOwnerKey(req);
+
+    if (session) {
+      const walletRole = store.getRoleForWallet(agentId, session.sub);
+      if (required === "owner" && walletRole === "owner") {
+        return { allowed: true, role: "owner", walletAddress: session.sub };
+      }
+      if (required === "editor" && (walletRole === "owner" || walletRole === "compliance_officer")) {
+        return { allowed: true, role: walletRole, walletAddress: session.sub };
+      }
+    }
+
+    if (ownerKey && store.hasOwnerKey(agentId) && store.verifyOwnerKey(agentId, ownerKey)) {
+      return { allowed: true, role: "owner", walletAddress: session?.sub };
+    }
+
+    if (!store.hasAccessControl(agentId)) {
+      return { allowed: true, role: "demo", walletAddress: session?.sub };
+    }
+
+    return { allowed: false, role: null, walletAddress: session?.sub };
+  }
 
   return createServer(async (req, res) => {
     if (req.method === "OPTIONS") {
@@ -261,8 +332,57 @@ export function createApiServer(
         return;
       }
 
+      if (req.method === "POST" && path === "/api/auth/challenge") {
+        const body = AuthChallengeBodySchema.parse(await readJsonBody(req));
+        const challenge = authManager.createChallenge(body.accountAddress);
+        sendJson(res, 200, challenge);
+        return;
+      }
+
+      if (req.method === "POST" && path === "/api/auth/verify") {
+        const body = AuthVerifyBodySchema.parse(await readJsonBody(req));
+        try {
+          const session = await authManager.verifyChallengeAndIssueToken({
+            accountAddress: body.accountAddress,
+            nonce: body.nonce,
+            signature: body.signature as AccountTransactionSignature,
+          });
+          sendJson(res, 200, {
+            ...session,
+            agents: store.listAgentsForWallet(session.accountAddress),
+          });
+        } catch (err) {
+          sendJson(res, 401, {
+            error: err instanceof Error ? err.message : "Wallet signature verification failed.",
+          });
+        }
+        return;
+      }
+
+      if (req.method === "GET" && path === "/api/auth/me") {
+        const session = authManager.verifySessionToken(extractBearerToken(req));
+        if (!session) {
+          sendJson(res, 401, { authenticated: false, error: "Sign in with Concordium Wallet first." });
+          return;
+        }
+        sendJson(res, 200, {
+          authenticated: true,
+          accountAddress: session.sub,
+          network: session.network,
+          agents: store.listAgentsForWallet(session.sub),
+        });
+        return;
+      }
+
       if (req.method === "POST" && path === "/api/agents") {
         const body = RegisterAgentBodySchema.parse(await readJsonBody(req));
+        if (store.hasAccessControl(body.agentId)) {
+          sendJson(res, 409, {
+            error: `Agent "${body.agentId}" is already registered by another owner. Choose a different ID or connect it with its owner key.`,
+          });
+          return;
+        }
+        const session = authManager.verifySessionToken(extractBearerToken(req));
         const regState = loadRegistryState(registryStatePath);
         const existingPrimary = regState.agents["ccd-agent-001"];
         const walletAddress =
@@ -271,6 +391,7 @@ export function createApiServer(
           existingPrimary?.walletAddress ||
           "3vDYvikztoDg7v2re9uZ36WTG8fNBLU4fpEjTZhRh1oTVMD8sW";
         const ownerAddress =
+          session?.sub ||
           body.ownerAddress ||
           process.env.OWNER_WALLET_ADDRESS?.trim() ||
           existingPrimary?.ownerAddress ||
@@ -293,6 +414,10 @@ export function createApiServer(
         };
         saveRegistryState(regState, registryStatePath);
 
+        const ownerKey = store.issueOwnerKey(body.agentId);
+        if (session?.sub) {
+          store.setAgentOwner(body.agentId, session.sub);
+        }
         store.updatePolicy({
           agentId: body.agentId,
           maxAmountCcd: body.maxAmountCcd,
@@ -309,8 +434,87 @@ export function createApiServer(
             verifiedByConcordium: true,
           },
           record: regState.agents[body.agentId],
+          ownerKey,
+          access: store.getAgentAccess(body.agentId),
         });
         return;
+      }
+
+      if (req.method === "POST" && path === "/api/agents/verify-owner") {
+        const body = VerifyOwnerBodySchema.parse(await readJsonBody(req));
+        if (!store.verifyOwnerKey(body.agentId, body.ownerKey ?? extractOwnerKey(req))) {
+          sendJson(res, 403, {
+            ok: false,
+            error: "Invalid owner key for this agent.",
+          });
+          return;
+        }
+        sendJson(res, 200, {
+          ok: true,
+          agent: store.getAgentState(body.agentId),
+        });
+        return;
+      }
+
+      const rolesMatch = path.match(/^\/api\/agents\/([^/]+)\/roles$/);
+      if (rolesMatch) {
+        const agentId = decodeURIComponent(rolesMatch[1]).trim();
+        if (req.method === "GET") {
+          const auth = authorizeAgent(req, agentId, "editor");
+          const access = store.getAgentAccess(agentId);
+          sendJson(res, 200, {
+            agentId,
+            ownerAddress: access.ownerAddress ?? null,
+            complianceOfficers: access.complianceOfficers,
+            yourRole: auth.role,
+            canEdit: auth.allowed,
+            canManageRoles: authorizeAgent(req, agentId, "owner").allowed,
+          });
+          return;
+        }
+        if (req.method === "POST") {
+          const body = UpdateRoleBodySchema.parse(await readJsonBody(req));
+          const auth = authorizeAgent(req, agentId, "owner");
+          if (!auth.allowed) {
+            sendJson(res, 403, {
+              error: "Only the verified owner of this agent can manage compliance officers.",
+            });
+            return;
+          }
+
+          if (body.action === "claim_owner") {
+            const session = authManager.verifySessionToken(extractBearerToken(req));
+            if (!session) {
+              sendJson(res, 401, { error: "Sign in with Concordium Wallet to bind your owner wallet." });
+              return;
+            }
+            const access = store.setAgentOwner(agentId, session.sub);
+            sendJson(res, 200, {
+              agentId,
+              ownerAddress: access.ownerAddress ?? null,
+              complianceOfficers: access.complianceOfficers,
+            });
+            return;
+          }
+
+          if (!body.walletAddress) {
+            sendJson(res, 400, { error: "Wallet address is required." });
+            return;
+          }
+          // Validate Concordium base58 wallet address
+          AccountAddress.fromBase58(body.walletAddress);
+
+          const access =
+            body.action === "add"
+              ? store.addComplianceOfficer(agentId, body.walletAddress)
+              : store.removeComplianceOfficer(agentId, body.walletAddress);
+          sendJson(res, 200, {
+            agentId,
+            ownerAddress: access.ownerAddress ?? null,
+            complianceOfficers: access.complianceOfficers,
+          });
+          return;
+        }
       }
 
       if (req.method === "GET" && path.startsWith("/api/agent/")) {
@@ -349,6 +553,14 @@ export function createApiServer(
 
       if (req.method === "POST" && path === "/api/policy") {
         const body = UpdatePolicyBodySchema.parse(await readJsonBody(req));
+        const auth = authorizeAgent(req, body.agentId, "editor");
+        if (!auth.allowed) {
+          sendJson(res, 403, {
+            error:
+              "Only the verified owner or an authorized compliance officer can edit this agent's rules. Sign in with Concordium Wallet or connect with the owner key.",
+          });
+          return;
+        }
         const updated = store.updatePolicy(body);
         sendJson(res, 200, updated);
         return;
@@ -356,6 +568,14 @@ export function createApiServer(
 
       if (req.method === "POST" && path === "/api/kill-switch") {
         const body = KillSwitchBodySchema.parse(await readJsonBody(req));
+        const auth = authorizeAgent(req, body.agentId, "editor");
+        if (!auth.allowed) {
+          sendJson(res, 403, {
+            error:
+              "Only the verified owner or an authorized compliance officer can trigger the Emergency Kill Switch. Sign in with Concordium Wallet or connect with the owner key.",
+          });
+          return;
+        }
         const updated = store.toggleKillSwitch(body.agentId, body.isPaused);
         sendJson(res, 200, updated);
         return;

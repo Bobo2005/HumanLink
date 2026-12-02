@@ -1,9 +1,9 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AgentInfo, Policy, mcpEndpointUrl, registerAgent } from "../api";
+import { AgentInfo, Policy, mcpEndpointUrl, registerAgent, verifyAgentOwner } from "../api";
 import { GasCallout, VerifiedBadge } from "./ui";
 
-type ModalMode = "register" | "mcp";
+type ModalMode = "register" | "unlock" | "mcp";
 type SnippetTab = "mcp" | "tool";
 
 function slugifyAgentId(name: string): string {
@@ -22,14 +22,14 @@ export function ConnectAgentModal({
   activeAgentId,
   activeBadgeId,
   onClose,
-  onRegistered,
+  onConnected,
 }: {
   open: boolean;
   mode: ModalMode;
   activeAgentId: string;
   activeBadgeId?: string;
   onClose: () => void;
-  onRegistered: (agent: AgentInfo) => void;
+  onConnected: (agent: AgentInfo, ownerKey?: string, displayName?: string) => void;
 }) {
   const [step, setStep] = useState<ModalMode>(mode);
   const [name, setName] = useState("");
@@ -40,9 +40,15 @@ export function ConnectAgentModal({
   const [requiredZkpAttribute, setRequiredZkpAttribute] =
     useState<Policy["requiredZkpAttribute"]>("jurisdiction:EU_EEA");
   const [verifiedCounterpartyOnly, setVerifiedCounterpartyOnly] = useState(true);
+
+  const [unlockAgentId, setUnlockAgentId] = useState(activeAgentId);
+  const [unlockOwnerKey, setUnlockOwnerKey] = useState("");
+
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [created, setCreated] = useState<AgentInfo | null>(null);
+  const [issuedOwnerKey, setIssuedOwnerKey] = useState("");
+  const [copiedKey, setCopiedKey] = useState(false);
   const [tab, setTab] = useState<SnippetTab>("mcp");
   const [copied, setCopied] = useState(false);
 
@@ -51,6 +57,7 @@ export function ConnectAgentModal({
     setStep(mode);
     setErr("");
     setCopied(false);
+    setCopiedKey(false);
     if (mode === "register") {
       setName("");
       setAgentId("");
@@ -60,8 +67,15 @@ export function ConnectAgentModal({
       setRequiredZkpAttribute("jurisdiction:EU_EEA");
       setVerifiedCounterpartyOnly(true);
       setCreated(null);
+      setIssuedOwnerKey("");
     }
-  }, [open, mode]);
+    if (mode === "unlock") {
+      setUnlockAgentId(activeAgentId);
+      setUnlockOwnerKey("");
+      setCreated(null);
+      setIssuedOwnerKey("");
+    }
+  }, [open, mode, activeAgentId]);
 
   useEffect(() => {
     if (!open) return;
@@ -106,7 +120,7 @@ export function ConnectAgentModal({
             agentId: targetAgentId,
             payeeId: "ccd-agent-vendor-01",
             amountCcd: 0.01,
-            actionDescription: "Fetch EU market data feed via x402",
+            actionDescription: "Fetch EU market data feed",
           },
         },
         null,
@@ -129,16 +143,18 @@ export function ConnectAgentModal({
     setBusy(true);
     setErr("");
     try {
+      const displayName = name.trim() || cleanId;
       const res = await registerAgent({
         agentId: cleanId,
-        name: name.trim() || cleanId,
+        name: displayName,
         walletAddress: walletAddress.trim() || undefined,
         maxAmountCcd,
         verifiedCounterpartyOnly,
         requiredZkpAttribute,
       });
       setCreated(res.agent);
-      onRegistered(res.agent);
+      setIssuedOwnerKey(res.ownerKey);
+      onConnected(res.agent, res.ownerKey, displayName);
       setStep("mcp");
     } catch (x) {
       setErr((x as Error).message);
@@ -147,13 +163,39 @@ export function ConnectAgentModal({
     }
   }
 
-  async function copySnippet() {
+  async function submitUnlock(e: FormEvent) {
+    e.preventDefault();
+    const cleanId = unlockAgentId.trim();
+    const cleanKey = unlockOwnerKey.trim();
+    if (!cleanId || !cleanKey) {
+      setErr("Enter both the Agent ID and its Owner Key.");
+      return;
+    }
+    setBusy(true);
+    setErr("");
     try {
-      await navigator.clipboard.writeText(activeSnippet);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      const res = await verifyAgentOwner(cleanId, cleanKey);
+      onConnected(res.agent, cleanKey);
+      onClose();
+    } catch (x) {
+      setErr((x as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyText(text: string, which: "snippet" | "key") {
+    try {
+      await navigator.clipboard.writeText(text);
+      if (which === "snippet") {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } else {
+        setCopiedKey(true);
+        setTimeout(() => setCopiedKey(false), 2000);
+      }
     } catch {
-      setCopied(false);
+      // Clipboard unavailable
     }
   }
 
@@ -172,14 +214,24 @@ export function ConnectAgentModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand">
-              {step === "register" ? "Step 1 of 2 · Create agent profile" : "Connection Setup (MCP)"}
+              {step === "register"
+                ? "Step 1 of 2 · Create agent profile"
+                : step === "unlock"
+                ? "Owner verification"
+                : "Connection Setup (MCP)"}
             </span>
             <h2 id="connect-agent-title" className="mt-3 text-3xl text-ink">
-              {step === "register" ? "Connect your AI agent" : `Connect ${targetAgentId}`}
+              {step === "register"
+                ? "Connect your AI agent"
+                : step === "unlock"
+                ? "Connect an existing agent"
+                : `Connect ${targetAgentId}`}
             </h2>
             <p className="mt-1 text-sm text-body">
               {step === "register"
                 ? "Set up a verified profile and starting spending limits for your AI agent."
+                : step === "unlock"
+                ? "Enter the Agent ID and Owner Key to unlock editing on this dashboard."
                 : "Paste this config into Claude, Cursor, LangGraph, or CrewAI to connect your agent via MCP."}
             </p>
           </div>
@@ -192,6 +244,35 @@ export function ConnectAgentModal({
             Close
           </button>
         </div>
+
+        {(step === "register" || step === "unlock") && (
+          <div className="mt-5 inline-flex rounded-full border border-slate-200 bg-slate-50 p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setErr("");
+                setStep("register");
+              }}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                step === "register" ? "bg-white text-ink shadow-sm" : "text-body hover:text-ink"
+              }`}
+            >
+              Create new agent
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setErr("");
+                setStep("unlock");
+              }}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                step === "unlock" ? "bg-white text-ink shadow-sm" : "text-body hover:text-ink"
+              }`}
+            >
+              I already have an agent
+            </button>
+          </div>
+        )}
 
         {err && (
           <div role="alert" className="mt-5 rounded-2xl bg-red-50 p-4 text-sm text-danger">
@@ -243,7 +324,7 @@ export function ConnectAgentModal({
               />
             </label>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-4">
+            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
               <p className="text-sm font-medium text-ink">Starting spending rules</p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
@@ -291,12 +372,70 @@ export function ConnectAgentModal({
               </button>
             </div>
           </form>
+        ) : step === "unlock" ? (
+          <form onSubmit={submitUnlock} className="mt-6 space-y-5">
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-medium text-ink">Agent ID</span>
+              <input
+                className="field font-mono text-sm"
+                placeholder="ccd-agent-treasury"
+                required
+                value={unlockAgentId}
+                onChange={(e) => setUnlockAgentId(e.target.value)}
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-medium text-ink">Owner key</span>
+              <input
+                className="field font-mono text-sm"
+                type="password"
+                placeholder="hl_own_..."
+                required
+                value={unlockOwnerKey}
+                onChange={(e) => setUnlockOwnerKey(e.target.value)}
+              />
+              <span className="mt-1.5 block text-xs text-body">
+                Only the owner who has this key can edit rules or pause this agent.
+              </span>
+            </label>
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+              <button type="button" className="btn-ghost" onClick={onClose}>
+                Cancel
+              </button>
+              <button type="submit" className="btn" disabled={busy}>
+                {busy ? "Verifying…" : "Unlock & connect"}
+              </button>
+            </div>
+          </form>
         ) : (
           <div className="mt-6 space-y-5">
             {created && (
               <div className="rounded-2xl bg-green-50 px-4 py-3 text-sm text-ok">
-                Agent <code>{created.agentId}</code> is ready on Concordium with rule v
+                Agent <code>{created.agentId}</code> is connected to your dashboard with rule v
                 {created.activePolicy.policyVersion}.
+              </div>
+            )}
+
+            {issuedOwnerKey && (
+              <div className="rounded-2xl border border-brand/25 bg-brand-soft p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-brand">
+                    Save your Owner Key (shown once)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => copyText(issuedOwnerKey, "key")}
+                    className="rounded-full bg-white px-3 py-1 text-xs font-medium text-ink shadow-sm transition hover:text-brand"
+                  >
+                    {copiedKey ? "Copied!" : "Copy owner key"}
+                  </button>
+                </div>
+                <p className="mt-1 text-xs text-body">
+                  Keep this key private. Other users cannot edit your agent without it, and you will need it to reconnect from another browser.
+                </p>
+                <code className="mt-2 block break-all rounded-xl bg-white px-3 py-2 font-mono text-xs text-ink">
+                  {issuedOwnerKey}
+                </code>
               </div>
             )}
 
@@ -350,7 +489,7 @@ export function ConnectAgentModal({
                 </div>
                 <button
                   type="button"
-                  onClick={copySnippet}
+                  onClick={() => copyText(activeSnippet, "snippet")}
                   className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white transition hover:bg-white/20"
                 >
                   {copied ? "Copied!" : "Copy snippet"}
@@ -367,13 +506,14 @@ export function ConnectAgentModal({
                 className="text-sm font-medium text-body hover:text-ink"
                 onClick={() => {
                   setCreated(null);
+                  setIssuedOwnerKey("");
                   setStep("register");
                 }}
               >
-                + Register another agent
+                + Connect another agent
               </button>
               <button type="button" className="btn" onClick={onClose}>
-                Done — control in dashboard
+                Done — open in dashboard
               </button>
             </div>
           </div>

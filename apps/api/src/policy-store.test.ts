@@ -29,6 +29,9 @@ describe("Policy Engine API, Versioning & Kill Switch", () => {
       statePath: join(dir, "policy-state.json"),
       agentCardPath: join(dir, "agent-card.json"),
     });
+    store.getActivePolicy("ccd-agent-001");
+    // Create initial policy for test agent
+    store.getActivePolicy("ccd-agent-001");
 
     const server = createApiServer(store);
     await new Promise<void>((resolve) => server.listen(0, resolve));
@@ -36,6 +39,9 @@ describe("Policy Engine API, Versioning & Kill Switch", () => {
     const baseUrl = `http://127.0.0.1:${port}`;
 
     try {
+      // Unknown agent must return 404 (no dummy auto-creation on read)
+      assert.equal((await fetch(`${baseUrl}/api/agent/nonexistent-agent`)).status, 404);
+
       // 1. Initial GET /api/agent/ccd-agent-001 -> v1
       const initialRes = await fetch(`${baseUrl}/api/agent/ccd-agent-001`);
       assert.equal(initialRes.status, 200);
@@ -156,6 +162,7 @@ describe("Policy Engine API, Versioning & Kill Switch", () => {
       statePath: join(dir, "policy-state.json"),
       agentCardPath: join(dir, "agent-card.json"),
     });
+    store.getActivePolicy("ccd-agent-001");
 
     const validTxHash = "a11ae5029e4a63b3c8afc8f31439c533060c7b658778fb62b5a0a3d98ca8f4cb";
     const server = createApiServer(store, {
@@ -362,7 +369,7 @@ describe("Policy Engine API, Versioning & Kill Switch", () => {
         count: number;
         agents: Array<{ agentId: string; name: string }>;
       };
-      assert.ok(listed.agents.some((a) => a.agentId === "ccd-agent-001"));
+      assert.equal(listed.count, 1);
       assert.ok(listed.agents.some((a) => a.agentId === "ccd-agent-treasury" && a.name === "Treasury Bot"));
     } finally {
       await new Promise<void>((resolve, reject) =>
@@ -378,6 +385,7 @@ describe("Policy Engine API, Versioning & Kill Switch", () => {
       statePath: join(dir, "policy-state.json"),
       agentCardPath: join(dir, "agent-card.json"),
     });
+    store.getActivePolicy("ccd-agent-001");
     const registryStatePath = join(dir, "cis8004-registry.json");
 
     const ownerAddr = "3Nfv3stEqBvpTPwRuQTWE4B8NnkjbcAot9fNmgmfjRGdhdhnoz";

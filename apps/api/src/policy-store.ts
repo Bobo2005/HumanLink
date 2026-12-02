@@ -226,6 +226,11 @@ export class PolicyStore {
     return Object.keys(this.state.policies);
   }
 
+  hasAgent(agentId: string): boolean {
+    this.state = this.loadState();
+    return Boolean(this.state.policies[agentId]?.length);
+  }
+
   hasOwnerKey(agentId: string): boolean {
     this.state = this.loadState();
     return Boolean(this.state.ownerKeys?.[agentId]);

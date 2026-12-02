@@ -4,7 +4,6 @@ import {
   AgentRolesInfo,
   AgentSummary,
   ConnectedAgentEntry,
-  DEFAULT_AGENT_ID,
   Policy,
   Receipt,
   WalletSession,
@@ -29,15 +28,17 @@ import { GasCallout, PolicySummary, ReceiptList, Section, VerifiedBadge, short }
 function roleLabel(role: AgentRolesInfo["yourRole"]): string {
   if (role === "owner") return "Owner";
   if (role === "compliance_officer") return "Compliance Officer";
-  if (role === "demo") return "Demo access";
   return "View-only";
 }
 
 export default function Dashboard() {
+  const initialConnected = getConnectedAgents();
   const initialAgentId =
     typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search).get("agent")?.trim() || DEFAULT_AGENT_ID
-      : DEFAULT_AGENT_ID;
+      ? new URLSearchParams(window.location.search).get("agent")?.trim() ||
+        Object.keys(initialConnected)[0] ||
+        ""
+      : "";
 
   const [agentId, setAgentId] = useState(initialAgentId);
   const [walletSession, setWalletSession] = useState<WalletSession | null>(() => getWalletSession());
@@ -45,9 +46,7 @@ export default function Dashboard() {
   const [walletErr, setWalletErr] = useState("");
   const [walletAgents, setWalletAgents] = useState<Array<{ agentId: string; role: string }>>([]);
 
-  const [connectedMap, setConnectedMap] = useState<Record<string, ConnectedAgentEntry>>(() =>
-    getConnectedAgents()
-  );
+  const [connectedMap, setConnectedMap] = useState<Record<string, ConnectedAgentEntry>>(initialConnected);
   const [agents, setAgents] = useState<AgentSummary[]>([]);
   const [agent, setAgent] = useState<AgentInfo | null>(null);
   const [roles, setRoles] = useState<AgentRolesInfo | null>(null);
@@ -81,6 +80,10 @@ export default function Dashboard() {
   }, []);
 
   const refreshRoles = useCallback(async () => {
+    if (!agentId) {
+      setRoles(null);
+      return;
+    }
     try {
       const r = await getAgentRoles(agentId);
       setRoles(r);
@@ -97,14 +100,22 @@ export default function Dashboard() {
     try {
       const me = await getAuthMe();
       setWalletAgents(me.agents);
+      if (!agentId && me.agents[0]?.agentId) {
+        setAgentId(me.agents[0].agentId);
+      }
     } catch {
       clearWalletSession();
       setWalletSession(null);
       setWalletAgents([]);
     }
-  }, [walletSession]);
+  }, [walletSession, agentId]);
 
   const load = useCallback(async () => {
+    if (!agentId) {
+      setAgent(null);
+      setErr("");
+      return undefined;
+    }
     try {
       const a = await getAgent(agentId);
       setAgent(a);
@@ -127,6 +138,12 @@ export default function Dashboard() {
   useEffect(() => {
     setSaved(null);
     setRoleMsg("");
+    if (!agentId) {
+      setAgent(null);
+      setReceipts([]);
+      setRoles(null);
+      return;
+    }
     load().then(
       (a) =>
         a &&
@@ -137,9 +154,10 @@ export default function Dashboard() {
         })
     );
     void refreshRoles();
-  }, [load, refreshRoles, walletSession]);
+  }, [agentId, load, refreshRoles, walletSession]);
 
   useEffect(() => {
+    if (!agentId) return;
     const tick = () => getReceipts(agentId).then(setReceipts).catch(() => {});
     tick();
     const t = setInterval(tick, 5000);
@@ -278,7 +296,13 @@ export default function Dashboard() {
         <div>
           <h1 className="text-5xl">Owner dashboard</h1>
           <p className="mt-3 text-lg">
-            Manage spending limits and safety controls for <code>{agentId}</code> in real time.
+            {agentId ? (
+              <>
+                Manage spending limits and safety controls for <code>{agentId}</code> in real time.
+              </>
+            ) : (
+              "Sign in with Concordium or connect your first AI agent to manage spending limits and safety controls."
+            )}
           </p>
         </div>
 
@@ -289,7 +313,7 @@ export default function Dashboard() {
               <span className="font-mono text-xs text-ink" title={walletSession.accountAddress}>
                 {short(walletSession.accountAddress, 6)}
               </span>
-              {roles && (
+              {roles && agentId && (
                 <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand">
                   {roleLabel(roles.yourRole)}
                 </span>
@@ -314,31 +338,35 @@ export default function Dashboard() {
             </button>
           )}
 
-          <label className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-4 pr-2 shadow-sm">
-            <span className="text-xs font-medium uppercase tracking-wider text-body">Agent</span>
-            <select
-              aria-label="Select agent"
-              className="rounded-full bg-transparent py-1.5 pl-1 pr-6 font-mono text-sm text-ink outline-none focus:text-brand"
-              value={agentId}
-              onChange={(e) => selectAgent(e.target.value)}
-            >
-              {switcherOptions.map((item) => (
-                <option key={item.agentId} value={item.agentId}>
-                  {item.agentId}
-                  {item.name && item.name !== item.agentId ? ` · ${item.name}` : ""}
-                  {item.isPaused ? " (PAUSED)" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
+          {switcherOptions.length > 0 && agentId && (
+            <label className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-4 pr-2 shadow-sm">
+              <span className="text-xs font-medium uppercase tracking-wider text-body">Agent</span>
+              <select
+                aria-label="Select agent"
+                className="rounded-full bg-transparent py-1.5 pl-1 pr-6 font-mono text-sm text-ink outline-none focus:text-brand"
+                value={agentId}
+                onChange={(e) => selectAgent(e.target.value)}
+              >
+                {switcherOptions.map((item) => (
+                  <option key={item.agentId} value={item.agentId}>
+                    {item.agentId}
+                    {item.name && item.name !== item.agentId ? ` · ${item.name}` : ""}
+                    {item.isPaused ? " (PAUSED)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
 
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => setModal({ open: true, mode: "mcp" })}
-          >
-            Connection setup
-          </button>
+          {agentId && (
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => setModal({ open: true, mode: "mcp" })}
+            >
+              Connection setup
+            </button>
+          )}
 
           <button
             type="button"
@@ -355,6 +383,39 @@ export default function Dashboard() {
           {walletErr}
         </div>
       )}
+
+      {!agentId ? (
+        <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center md:px-12">
+          <span className="inline-flex items-center gap-2 rounded-full bg-brand-soft px-4 py-1.5 text-xs font-medium text-brand">
+            Concordium Testnet
+          </span>
+          <h2 className="mt-5 text-4xl text-ink">No agent connected yet</h2>
+          <p className="mx-auto mt-3 max-w-lg text-base text-body">
+            Sign in with your Concordium Wallet to load your agents, or create a new agent profile to set spending rules and get your MCP connection code.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            {!walletSession && (
+              <button
+                type="button"
+                disabled={walletBusy}
+                onClick={handleWalletSignIn}
+                className="btn-ghost gap-2"
+              >
+                <span className="h-2 w-2 rounded-full bg-brand" />
+                {walletBusy ? "Waiting for wallet…" : "Sign in with Concordium"}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setModal({ open: true, mode: "register" })}
+            >
+              + Connect your first agent
+            </button>
+          </div>
+        </section>
+      ) : (
+        <>
 
       {!canEdit && (
         <div
@@ -591,6 +652,8 @@ export default function Dashboard() {
       <Section title="Payment receipts" right={<span className="text-sm">Updates every 5 seconds</span>}>
         <ReceiptList receipts={receipts} allowVerify />
       </Section>
+        </>
+      )}
 
       <ConnectAgentModal
         open={modal.open}

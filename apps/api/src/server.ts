@@ -82,7 +82,7 @@ async function defaultVerifyPaymentTx(txHash: string): Promise<PaymentTxVerifica
 }
 
 const UpdatePolicyBodySchema = z.object({
-  agentId: z.string().min(1).default("ccd-agent-001"),
+  agentId: z.string().trim().min(1),
   maxAmountCcd: z.number().nonnegative().optional(),
   verifiedCounterpartyOnly: z.boolean().optional(),
   requiredZkpAttribute: z.string().min(1).optional(),
@@ -90,7 +90,7 @@ const UpdatePolicyBodySchema = z.object({
 });
 
 const KillSwitchBodySchema = z.object({
-  agentId: z.string().min(1).default("ccd-agent-001"),
+  agentId: z.string().trim().min(1),
   isPaused: z.boolean(),
 });
 
@@ -200,7 +200,7 @@ export function createApiServer(
     req: IncomingMessage,
     agentId: string,
     required: "owner" | "editor"
-  ): { allowed: boolean; role: "owner" | "compliance_officer" | "demo" | null; walletAddress?: string } {
+  ): { allowed: boolean; role: "owner" | "compliance_officer" | null; walletAddress?: string } {
     const session = authManager.verifySessionToken(extractBearerToken(req));
     const ownerKey = extractOwnerKey(req);
 
@@ -218,8 +218,8 @@ export function createApiServer(
       return { allowed: true, role: "owner", walletAddress: session?.sub };
     }
 
-    if (!store.hasAccessControl(agentId)) {
-      return { allowed: true, role: "demo", walletAddress: session?.sub };
+    if (!store.hasAccessControl(agentId) && store.hasAgent(agentId)) {
+      return { allowed: true, role: null, walletAddress: session?.sub };
     }
 
     return { allowed: false, role: null, walletAddress: session?.sub };
@@ -241,12 +241,20 @@ export function createApiServer(
       }
 
       if (req.method === "GET" && path === "/.well-known/agent.json") {
-        const overview = store.getAgentState("ccd-agent-001");
+        const primaryId =
+          url.searchParams.get("agent")?.trim() ||
+          store.listAgentIds()[0] ||
+          listRegisteredAgents(registryStatePath).find((r) => r.role === "primary")?.agentId;
+        if (!primaryId) {
+          sendJson(res, 404, { error: "No agent registered yet." });
+          return;
+        }
+        const overview = store.getAgentState(primaryId);
         const mcpPort = process.env.MCP_SERVER_PORT ?? "3001";
         const publicBase = (process.env.PUBLIC_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
         const card = overview.agentCard ?? {
           agentId: overview.agentId,
-          name: "HumanLink Primary Agent",
+          name: overview.agentId,
           badgeId: overview.badgeId,
           verifiedByConcordium: overview.verifiedByConcordium,
           network: "testnet" as const,
@@ -307,7 +315,6 @@ export function createApiServer(
         const registered = listRegisteredAgents(registryStatePath);
         const byId = new Map(registered.map((r) => [r.agentId, r]));
         const ids = new Set<string>([
-          "ccd-agent-001",
           ...registered.filter((r) => r.role === "primary").map((r) => r.agentId),
           ...store.listAgentIds(),
         ]);
@@ -384,18 +391,10 @@ export function createApiServer(
         }
         const session = authManager.verifySessionToken(extractBearerToken(req));
         const regState = loadRegistryState(registryStatePath);
-        const existingPrimary = regState.agents["ccd-agent-001"];
         const walletAddress =
-          body.walletAddress ||
-          process.env.AGENT_WALLET_ADDRESS?.trim() ||
-          existingPrimary?.walletAddress ||
-          "3vDYvikztoDg7v2re9uZ36WTG8fNBLU4fpEjTZhRh1oTVMD8sW";
+          body.walletAddress || process.env.AGENT_WALLET_ADDRESS?.trim() || "";
         const ownerAddress =
-          session?.sub ||
-          body.ownerAddress ||
-          process.env.OWNER_WALLET_ADDRESS?.trim() ||
-          existingPrimary?.ownerAddress ||
-          "3Nfv3stEqBvpTPwRuQTWE4B8NnkjbcAot9fNmgmfjRGdhdhnoz";
+          session?.sub || body.ownerAddress || process.env.OWNER_WALLET_ADDRESS?.trim() || "";
         const contractAddress = regState.contractAddress || "<12802,0>";
         const contractIndex = contractAddress.replace(/[<>]/g, "").split(",")[0] || "12802";
 
@@ -521,6 +520,11 @@ export function createApiServer(
         const agentId = decodeURIComponent(path.slice("/api/agent/".length)).trim();
         if (!agentId) {
           sendJson(res, 400, { error: "Missing agentId" });
+          return;
+        }
+        const registered = resolveAgentBadge(agentId, registryStatePath);
+        if (!store.hasAgent(agentId) && !registered.active) {
+          sendJson(res, 404, { error: `Agent "${agentId}" was not found.` });
           return;
         }
         sendJson(res, 200, store.getAgentState(agentId));

@@ -1,7 +1,6 @@
 const RAW_API_BASE: string =
   import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "http://localhost:3002";
 export const API_BASE: string = RAW_API_BASE.trim().replace(/\/+$/, "").replace(/\/api$/, "");
-export const DEFAULT_AGENT_ID = "ccd-agent-001";
 export const CIS_8004_URL = "https://ccdexplorer.io/testnet/contract/12802/0";
 
 export type Policy = {
@@ -41,7 +40,7 @@ export type Receipt = {
 const CONNECTED_STORAGE_KEY = "humanlink.connectedAgents.v1";
 const WALLET_SESSION_KEY = "humanlink.walletSession.v1";
 
-export type WalletRole = "owner" | "compliance_officer" | "demo" | null;
+export type WalletRole = "owner" | "compliance_officer" | null;
 
 export type WalletSession = {
   token: string;
@@ -107,17 +106,13 @@ export type ConnectedAgentEntry = {
 };
 
 export function getConnectedAgents(): Record<string, ConnectedAgentEntry> {
-  const fallback: Record<string, ConnectedAgentEntry> = {
-    [DEFAULT_AGENT_ID]: { agentId: DEFAULT_AGENT_ID, name: "Demo Agent" },
-  };
-  if (typeof window === "undefined") return fallback;
+  if (typeof window === "undefined") return {};
   try {
     const raw = window.localStorage.getItem(CONNECTED_STORAGE_KEY);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Record<string, ConnectedAgentEntry>;
-    return { ...fallback, ...parsed };
+    if (!raw) return {};
+    return JSON.parse(raw) as Record<string, ConnectedAgentEntry>;
   } catch {
-    return fallback;
+    return {};
   }
 }
 

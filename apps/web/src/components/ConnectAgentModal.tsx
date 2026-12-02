@@ -118,9 +118,9 @@ export function ConnectAgentModal({
           tool: "pay_with_guard",
           arguments: {
             agentId: targetAgentId,
-            payeeId: "ccd-agent-vendor-01",
+            payeeId: "<recipient-agent-id>",
             amountCcd: 0.01,
-            actionDescription: "Fetch EU market data feed",
+            actionDescription: "Payment description",
           },
         },
         null,
@@ -300,7 +300,7 @@ export function ConnectAgentModal({
                 <span className="mb-1.5 block text-sm font-medium text-ink">Agent ID</span>
                 <input
                   className="field font-mono text-sm"
-                  placeholder="ccd-agent-treasury"
+                  placeholder="my-agent-01"
                   required
                   value={agentId}
                   onChange={(e) => {

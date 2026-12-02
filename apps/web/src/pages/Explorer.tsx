@@ -1,12 +1,12 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { AgentInfo, DEFAULT_AGENT_ID, Receipt, auditBundleUrl, getAgent, getReceipts, normalizeAgentId } from "../api";
+import { AgentInfo, Receipt, auditBundleUrl, getAgent, getReceipts, normalizeAgentId } from "../api";
 import { PolicySummary, ReceiptList, Section, VerifiedBadge, formatPrivacyCheck } from "../components/ui";
 
 export default function Explorer() {
   const initialAgent =
     typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search).get("agent") || DEFAULT_AGENT_ID
-      : DEFAULT_AGENT_ID;
+      ? new URLSearchParams(window.location.search).get("agent")?.trim() || ""
+      : "";
   const [q, setQ] = useState(initialAgent);
   const [agent, setAgent] = useState<AgentInfo | null>(null);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
@@ -14,7 +14,13 @@ export default function Explorer() {
   const [loading, setLoading] = useState(false);
 
   const loadAgent = useCallback(async (rawQuery: string) => {
-    const id = normalizeAgentId(rawQuery || DEFAULT_AGENT_ID);
+    const id = normalizeAgentId(rawQuery);
+    if (!id) {
+      setAgent(null);
+      setReceipts([]);
+      setErr("");
+      return;
+    }
     setLoading(true); setErr("");
     try { const [a, r] = await Promise.all([getAgent(id), getReceipts(id)]); setAgent(a); setReceipts(r); }
     catch (x) { setAgent(null); setReceipts([]); setErr((x as Error).message); }
@@ -22,7 +28,9 @@ export default function Explorer() {
   }, []);
 
   useEffect(() => {
-    void loadAgent(initialAgent);
+    if (initialAgent) {
+      void loadAgent(initialAgent);
+    }
   }, [initialAgent, loadAgent]);
 
   async function search(e: FormEvent) {
@@ -36,8 +44,8 @@ export default function Explorer() {
         <h1 className="text-5xl md:text-6xl">Check any agent before you trust it</h1>
         <p className="mt-4 text-lg">Enter an agent ID or badge to check its status, spending rules, and payment receipts.</p>
         <form onSubmit={search} className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <input className="field" placeholder={`e.g. ${DEFAULT_AGENT_ID}`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Agent ID or badge" />
-          <button className="btn shrink-0" disabled={loading}>{loading ? "Searching…" : "Search"}</button>
+          <input className="field" placeholder="Enter an agent ID or badge" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Agent ID or badge" />
+          <button className="btn shrink-0" disabled={loading || !q.trim()}>{loading ? "Searching…" : "Search"}</button>
         </form>
       </div>
 

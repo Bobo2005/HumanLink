@@ -113,6 +113,17 @@ async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   return JSON.parse(raw);
 }
 
+function normalizeApiPath(rawPath: string): string {
+  let normalized = rawPath.replace(/\/{2,}/g, "/");
+  if (normalized.startsWith("/api/api/") || normalized === "/api/api") {
+    normalized = normalized.slice(4);
+  }
+  if (/^\/(agent|receipts|audit-bundle|policy|kill-switch)(\/|$)/.test(normalized)) {
+    return `/api${normalized}`;
+  }
+  return normalized;
+}
+
 export function createApiServer(
   store = new PolicyStore(),
   options?: ApiServerOptions
@@ -127,7 +138,7 @@ export function createApiServer(
     }
 
     const url = new URL(req.url ?? "/", "http://localhost");
-    const path = url.pathname;
+    const path = normalizeApiPath(url.pathname);
 
     try {
       if (req.method === "GET" && path === "/health") {

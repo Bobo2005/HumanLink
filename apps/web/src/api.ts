@@ -1,5 +1,6 @@
-export const API_BASE: string =
+const RAW_API_BASE: string =
   import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "http://localhost:3002";
+export const API_BASE: string = RAW_API_BASE.trim().replace(/\/+$/, "").replace(/\/api$/, "");
 export const DEFAULT_AGENT_ID = "ccd-agent-001";
 export const CIS_8004_URL = "https://ccdexplorer.io/testnet/contract/12802/0";
 

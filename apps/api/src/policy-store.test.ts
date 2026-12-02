@@ -39,6 +39,11 @@ describe("Policy Engine API, Versioning & Kill Switch", () => {
       // 1. Initial GET /api/agent/ccd-agent-001 -> v1
       const initialRes = await fetch(`${baseUrl}/api/agent/ccd-agent-001`);
       assert.equal(initialRes.status, 200);
+      // Also accept proxy-stripped /agent/:id and duplicate-slash/prefix forms
+      assert.equal((await fetch(`${baseUrl}/agent/ccd-agent-001`)).status, 200);
+      assert.equal((await fetch(`${baseUrl}//api/agent/ccd-agent-001`)).status, 200);
+      assert.equal((await fetch(`${baseUrl}/api/api/agent/ccd-agent-001`)).status, 200);
+      assert.equal((await fetch(`${baseUrl}/receipts/ccd-agent-001`)).status, 200);
       const initialData = (await initialRes.json()) as {
         activePolicy: { policyVersion: number; policyHash: string; maxAmountCcd: number; isPaused: boolean };
         policyHistory: unknown[];

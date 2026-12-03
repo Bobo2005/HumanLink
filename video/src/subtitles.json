@@ -1,0 +1,1943 @@
+[
+  {
+    "sceneId": "cover",
+    "audioStartSec": 0.4,
+    "audioDurationSec": 6.731,
+    "chunks": [
+      {
+        "sceneId": "cover",
+        "startSec": 0.5,
+        "endSec": 6.441,
+        "words": [
+          {
+            "word": "HumanLink",
+            "startSec": 0.5,
+            "endSec": 1.05
+          },
+          {
+            "word": "Runtime",
+            "startSec": 1.355,
+            "endSec": 1.808
+          },
+          {
+            "word": "spending",
+            "startSec": 1.819,
+            "endSec": 2.12
+          },
+          {
+            "word": "rules",
+            "startSec": 2.131,
+            "endSec": 2.476
+          },
+          {
+            "word": "zero-knowledge",
+            "startSec": 2.713,
+            "endSec": 3.241
+          },
+          {
+            "word": "compliance",
+            "startSec": 3.252,
+            "endSec": 3.855
+          },
+          {
+            "word": "and",
+            "startSec": 4.092,
+            "endSec": 4.222
+          },
+          {
+            "word": "on-chain",
+            "startSec": 4.232,
+            "endSec": 4.642
+          },
+          {
+            "word": "receipts",
+            "startSec": 4.653,
+            "endSec": 5.008
+          },
+          {
+            "word": "for",
+            "startSec": 5.019,
+            "endSec": 5.137
+          },
+          {
+            "word": "autonomous",
+            "startSec": 5.148,
+            "endSec": 5.709
+          },
+          {
+            "word": "AI",
+            "startSec": 5.73,
+            "endSec": 6.086
+          },
+          {
+            "word": "agents",
+            "startSec": 6.097,
+            "endSec": 6.441
+          }
+        ]
+      },
+      {
+        "sceneId": "cover",
+        "startSec": 6.452,
+        "endSec": 7.131,
+        "words": [
+          {
+            "word": "on",
+            "startSec": 6.452,
+            "endSec": 6.56
+          },
+          {
+            "word": "Concordium",
+            "startSec": 6.571,
+            "endSec": 7.131
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sceneId": "overview",
+    "audioStartSec": 8.4,
+    "audioDurationSec": 12.395,
+    "chunks": [
+      {
+        "sceneId": "overview",
+        "startSec": 8.5,
+        "endSec": 12.62,
+        "words": [
+          {
+            "word": "AI",
+            "startSec": 8.5,
+            "endSec": 8.865
+          },
+          {
+            "word": "agents",
+            "startSec": 8.876,
+            "endSec": 9.23
+          },
+          {
+            "word": "can",
+            "startSec": 9.241,
+            "endSec": 9.374
+          },
+          {
+            "word": "already",
+            "startSec": 9.385,
+            "endSec": 9.706
+          },
+          {
+            "word": "pay",
+            "startSec": 9.717,
+            "endSec": 10.004
+          },
+          {
+            "word": "APIs",
+            "startSec": 10.027,
+            "endSec": 10.657
+          },
+          {
+            "word": "and",
+            "startSec": 10.668,
+            "endSec": 10.735
+          },
+          {
+            "word": "vendors",
+            "startSec": 10.746,
+            "endSec": 11.066
+          },
+          {
+            "word": "on",
+            "startSec": 11.077,
+            "endSec": 11.155
+          },
+          {
+            "word": "their",
+            "startSec": 11.166,
+            "endSec": 11.288
+          },
+          {
+            "word": "own",
+            "startSec": 11.299,
+            "endSec": 11.509
+          },
+          {
+            "word": "Without",
+            "startSec": 11.824,
+            "endSec": 12.2
+          },
+          {
+            "word": "runtime",
+            "startSec": 12.211,
+            "endSec": 12.62
+          }
+        ]
+      },
+      {
+        "sceneId": "overview",
+        "startSec": 12.631,
+        "endSec": 16.735,
+        "words": [
+          {
+            "word": "guardrails",
+            "startSec": 12.631,
+            "endSec": 13.184
+          },
+          {
+            "word": "a",
+            "startSec": 13.384,
+            "endSec": 13.417
+          },
+          {
+            "word": "single",
+            "startSec": 13.428,
+            "endSec": 13.793
+          },
+          {
+            "word": "prompt",
+            "startSec": 13.804,
+            "endSec": 14.114
+          },
+          {
+            "word": "slip",
+            "startSec": 14.125,
+            "endSec": 14.446
+          },
+          {
+            "word": "can",
+            "startSec": 14.457,
+            "endSec": 14.6
+          },
+          {
+            "word": "pay",
+            "startSec": 14.611,
+            "endSec": 14.8
+          },
+          {
+            "word": "an",
+            "startSec": 14.811,
+            "endSec": 14.921
+          },
+          {
+            "word": "unverified",
+            "startSec": 14.932,
+            "endSec": 15.673
+          },
+          {
+            "word": "endpoint",
+            "startSec": 15.707,
+            "endSec": 16.083
+          },
+          {
+            "word": "with",
+            "startSec": 16.094,
+            "endSec": 16.215
+          },
+          {
+            "word": "no",
+            "startSec": 16.227,
+            "endSec": 16.415
+          },
+          {
+            "word": "stop",
+            "startSec": 16.426,
+            "endSec": 16.735
+          }
+        ]
+      },
+      {
+        "sceneId": "overview",
+        "startSec": 16.746,
+        "endSec": 20.795,
+        "words": [
+          {
+            "word": "button",
+            "startSec": 16.746,
+            "endSec": 17.1
+          },
+          {
+            "word": "and",
+            "startSec": 17.156,
+            "endSec": 17.277
+          },
+          {
+            "word": "no",
+            "startSec": 17.288,
+            "endSec": 17.465
+          },
+          {
+            "word": "audit",
+            "startSec": 17.477,
+            "endSec": 17.698
+          },
+          {
+            "word": "trail",
+            "startSec": 17.709,
+            "endSec": 18.041
+          },
+          {
+            "word": "HumanLink",
+            "startSec": 18.361,
+            "endSec": 18.837
+          },
+          {
+            "word": "fixes",
+            "startSec": 18.848,
+            "endSec": 19.235
+          },
+          {
+            "word": "that",
+            "startSec": 19.246,
+            "endSec": 19.357
+          },
+          {
+            "word": "before",
+            "startSec": 19.368,
+            "endSec": 19.667
+          },
+          {
+            "word": "a",
+            "startSec": 19.678,
+            "endSec": 19.733
+          },
+          {
+            "word": "single",
+            "startSec": 19.744,
+            "endSec": 20.098
+          },
+          {
+            "word": "token",
+            "startSec": 20.109,
+            "endSec": 20.43
+          },
+          {
+            "word": "moves",
+            "startSec": 20.441,
+            "endSec": 20.795
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sceneId": "gate",
+    "audioStartSec": 22.4,
+    "audioDurationSec": 14.235,
+    "chunks": [
+      {
+        "sceneId": "gate",
+        "startSec": 22.5,
+        "endSec": 27.852,
+        "words": [
+          {
+            "word": "Every",
+            "startSec": 22.5,
+            "endSec": 22.793
+          },
+          {
+            "word": "payment",
+            "startSec": 22.804,
+            "endSec": 23.13
+          },
+          {
+            "word": "passes",
+            "startSec": 23.141,
+            "endSec": 23.511
+          },
+          {
+            "word": "a",
+            "startSec": 23.522,
+            "endSec": 23.565
+          },
+          {
+            "word": "four-step",
+            "startSec": 23.576,
+            "endSec": 24.098
+          },
+          {
+            "word": "fail-closed",
+            "startSec": 24.38,
+            "endSec": 24.837
+          },
+          {
+            "word": "gate",
+            "startSec": 24.848,
+            "endSec": 25.076
+          },
+          {
+            "word": "First",
+            "startSec": 25.385,
+            "endSec": 25.863
+          },
+          {
+            "word": "the",
+            "startSec": 26.059,
+            "endSec": 26.135
+          },
+          {
+            "word": "kill",
+            "startSec": 26.146,
+            "endSec": 26.32
+          },
+          {
+            "word": "switch",
+            "startSec": 26.33,
+            "endSec": 26.743
+          },
+          {
+            "word": "Second",
+            "startSec": 27.059,
+            "endSec": 27.537
+          },
+          {
+            "word": "a",
+            "startSec": 27.83,
+            "endSec": 27.852
+          }
+        ]
+      },
+      {
+        "sceneId": "gate",
+        "startSec": 27.863,
+        "endSec": 34.559,
+        "words": [
+          {
+            "word": "verified",
+            "startSec": 27.863,
+            "endSec": 28.374
+          },
+          {
+            "word": "recipient",
+            "startSec": 28.385,
+            "endSec": 28.83
+          },
+          {
+            "word": "check",
+            "startSec": 28.841,
+            "endSec": 29.091
+          },
+          {
+            "word": "in",
+            "startSec": 29.102,
+            "endSec": 29.167
+          },
+          {
+            "word": "Concordium's",
+            "startSec": 29.178,
+            "endSec": 29.841
+          },
+          {
+            "word": "CIS-8004",
+            "startSec": 29.852,
+            "endSec": 31.363
+          },
+          {
+            "word": "registry",
+            "startSec": 31.374,
+            "endSec": 31.809
+          },
+          {
+            "word": "Third",
+            "startSec": 32.124,
+            "endSec": 32.559
+          },
+          {
+            "word": "a",
+            "startSec": 32.907,
+            "endSec": 32.939
+          },
+          {
+            "word": "built-in",
+            "startSec": 32.95,
+            "endSec": 33.233
+          },
+          {
+            "word": "zero-knowledge",
+            "startSec": 33.243,
+            "endSec": 33.809
+          },
+          {
+            "word": "privacy",
+            "startSec": 33.82,
+            "endSec": 34.233
+          },
+          {
+            "word": "check",
+            "startSec": 34.243,
+            "endSec": 34.559
+          }
+        ]
+      },
+      {
+        "sceneId": "gate",
+        "startSec": 34.874,
+        "endSec": 36.635,
+        "words": [
+          {
+            "word": "And",
+            "startSec": 34.874,
+            "endSec": 35.048
+          },
+          {
+            "word": "fourth",
+            "startSec": 35.059,
+            "endSec": 35.461
+          },
+          {
+            "word": "your",
+            "startSec": 35.711,
+            "endSec": 35.809
+          },
+          {
+            "word": "live",
+            "startSec": 35.82,
+            "endSec": 36.048
+          },
+          {
+            "word": "spending",
+            "startSec": 36.059,
+            "endSec": 36.352
+          },
+          {
+            "word": "limit",
+            "startSec": 36.363,
+            "endSec": 36.635
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sceneId": "dashboard",
+    "audioStartSec": 38.4,
+    "audioDurationSec": 17.911,
+    "chunks": [
+      {
+        "sceneId": "dashboard",
+        "startSec": 38.5,
+        "endSec": 45.241,
+        "words": [
+          {
+            "word": "Open",
+            "startSec": 38.5,
+            "endSec": 38.812
+          },
+          {
+            "word": "the",
+            "startSec": 38.825,
+            "endSec": 38.933
+          },
+          {
+            "word": "Owner",
+            "startSec": 38.945,
+            "endSec": 39.197
+          },
+          {
+            "word": "Dashboard",
+            "startSec": 39.209,
+            "endSec": 39.714
+          },
+          {
+            "word": "for",
+            "startSec": 39.726,
+            "endSec": 39.894
+          },
+          {
+            "word": "agent",
+            "startSec": 39.918,
+            "endSec": 40.231
+          },
+          {
+            "word": "ccd-agent-001",
+            "startSec": 40.243,
+            "endSec": 42.803
+          },
+          {
+            "word": "The",
+            "startSec": 43.149,
+            "endSec": 43.354
+          },
+          {
+            "word": "owner",
+            "startSec": 43.366,
+            "endSec": 43.606
+          },
+          {
+            "word": "verifies",
+            "startSec": 43.618,
+            "endSec": 44.207
+          },
+          {
+            "word": "once",
+            "startSec": 44.219,
+            "endSec": 44.436
+          },
+          {
+            "word": "on",
+            "startSec": 44.448,
+            "endSec": 44.58
+          },
+          {
+            "word": "Concordium",
+            "startSec": 44.592,
+            "endSec": 45.241
+          }
+        ]
+      },
+      {
+        "sceneId": "dashboard",
+        "startSec": 45.541,
+        "endSec": 51.154,
+        "words": [
+          {
+            "word": "giving",
+            "startSec": 45.541,
+            "endSec": 45.746
+          },
+          {
+            "word": "the",
+            "startSec": 45.758,
+            "endSec": 45.866
+          },
+          {
+            "word": "agent",
+            "startSec": 45.878,
+            "endSec": 46.226
+          },
+          {
+            "word": "a",
+            "startSec": 46.238,
+            "endSec": 46.274
+          },
+          {
+            "word": "live",
+            "startSec": 46.287,
+            "endSec": 46.671
+          },
+          {
+            "word": "Verified",
+            "startSec": 46.683,
+            "endSec": 47.284
+          },
+          {
+            "word": "on",
+            "startSec": 47.296,
+            "endSec": 47.44
+          },
+          {
+            "word": "Concordium",
+            "startSec": 47.452,
+            "endSec": 48.137
+          },
+          {
+            "word": "badge",
+            "startSec": 48.149,
+            "endSec": 48.426
+          },
+          {
+            "word": "in",
+            "startSec": 48.438,
+            "endSec": 48.51
+          },
+          {
+            "word": "CIS-8004",
+            "startSec": 48.522,
+            "endSec": 50.097
+          },
+          {
+            "word": "Every",
+            "startSec": 50.445,
+            "endSec": 50.794
+          },
+          {
+            "word": "active",
+            "startSec": 50.806,
+            "endSec": 51.154
+          }
+        ]
+      },
+      {
+        "sceneId": "dashboard",
+        "startSec": 51.166,
+        "endSec": 55.193,
+        "words": [
+          {
+            "word": "rule",
+            "startSec": 51.166,
+            "endSec": 51.395
+          },
+          {
+            "word": "is",
+            "startSec": 51.407,
+            "endSec": 51.539
+          },
+          {
+            "word": "hashed",
+            "startSec": 51.551,
+            "endSec": 51.863
+          },
+          {
+            "word": "into",
+            "startSec": 51.876,
+            "endSec": 52.092
+          },
+          {
+            "word": "its",
+            "startSec": 52.104,
+            "endSec": 52.224
+          },
+          {
+            "word": "public",
+            "startSec": 52.236,
+            "endSec": 52.585
+          },
+          {
+            "word": "Agent",
+            "startSec": 52.597,
+            "endSec": 52.885
+          },
+          {
+            "word": "Card",
+            "startSec": 52.897,
+            "endSec": 53.246
+          },
+          {
+            "word": "and",
+            "startSec": 53.546,
+            "endSec": 53.69
+          },
+          {
+            "word": "every",
+            "startSec": 53.714,
+            "endSec": 53.943
+          },
+          {
+            "word": "transaction",
+            "startSec": 53.955,
+            "endSec": 54.676
+          },
+          {
+            "word": "settles",
+            "startSec": 54.688,
+            "endSec": 55.049
+          },
+          {
+            "word": "with",
+            "startSec": 55.061,
+            "endSec": 55.193
+          }
+        ]
+      },
+      {
+        "sceneId": "dashboard",
+        "startSec": 55.205,
+        "endSec": 56.311,
+        "words": [
+          {
+            "word": "zero",
+            "startSec": 55.205,
+            "endSec": 55.493
+          },
+          {
+            "word": "network",
+            "startSec": 55.505,
+            "endSec": 55.926
+          },
+          {
+            "word": "fees",
+            "startSec": 55.938,
+            "endSec": 56.311
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sceneId": "mcp",
+    "audioStartSec": 58.4,
+    "audioDurationSec": 22.065,
+    "chunks": [
+      {
+        "sceneId": "mcp",
+        "startSec": 58.5,
+        "endSec": 62.506,
+        "words": [
+          {
+            "word": "Watch",
+            "startSec": 58.5,
+            "endSec": 58.806
+          },
+          {
+            "word": "the",
+            "startSec": 58.819,
+            "endSec": 58.908
+          },
+          {
+            "word": "guard",
+            "startSec": 58.921,
+            "endSec": 59.176
+          },
+          {
+            "word": "work",
+            "startSec": 59.189,
+            "endSec": 59.469
+          },
+          {
+            "word": "in",
+            "startSec": 59.482,
+            "endSec": 59.622
+          },
+          {
+            "word": "real",
+            "startSec": 59.635,
+            "endSec": 59.89
+          },
+          {
+            "word": "time",
+            "startSec": 59.903,
+            "endSec": 60.222
+          },
+          {
+            "word": "over",
+            "startSec": 60.235,
+            "endSec": 60.452
+          },
+          {
+            "word": "MCP",
+            "startSec": 60.464,
+            "endSec": 61.128
+          },
+          {
+            "word": "When",
+            "startSec": 61.498,
+            "endSec": 61.677
+          },
+          {
+            "word": "the",
+            "startSec": 61.69,
+            "endSec": 61.805
+          },
+          {
+            "word": "agent",
+            "startSec": 61.817,
+            "endSec": 62.187
+          },
+          {
+            "word": "tries",
+            "startSec": 62.2,
+            "endSec": 62.506
+          }
+        ]
+      },
+      {
+        "sceneId": "mcp",
+        "startSec": 62.519,
+        "endSec": 67.136,
+        "words": [
+          {
+            "word": "to",
+            "startSec": 62.519,
+            "endSec": 62.608
+          },
+          {
+            "word": "pay",
+            "startSec": 62.621,
+            "endSec": 62.825
+          },
+          {
+            "word": "an",
+            "startSec": 62.838,
+            "endSec": 62.965
+          },
+          {
+            "word": "unverified",
+            "startSec": 62.978,
+            "endSec": 63.731
+          },
+          {
+            "word": "vendor",
+            "startSec": 63.743,
+            "endSec": 64.126
+          },
+          {
+            "word": "HumanLink",
+            "startSec": 64.458,
+            "endSec": 64.917
+          },
+          {
+            "word": "blocks",
+            "startSec": 64.93,
+            "endSec": 65.299
+          },
+          {
+            "word": "the",
+            "startSec": 65.312,
+            "endSec": 65.402
+          },
+          {
+            "word": "call",
+            "startSec": 65.414,
+            "endSec": 65.72
+          },
+          {
+            "word": "before",
+            "startSec": 65.733,
+            "endSec": 66.103
+          },
+          {
+            "word": "funds",
+            "startSec": 66.116,
+            "endSec": 66.511
+          },
+          {
+            "word": "leave",
+            "startSec": 66.524,
+            "endSec": 66.868
+          },
+          {
+            "word": "and",
+            "startSec": 66.983,
+            "endSec": 67.136
+          }
+        ]
+      },
+      {
+        "sceneId": "mcp",
+        "startSec": 67.149,
+        "endSec": 72.506,
+        "words": [
+          {
+            "word": "logs",
+            "startSec": 67.149,
+            "endSec": 67.544
+          },
+          {
+            "word": "a",
+            "startSec": 67.557,
+            "endSec": 67.621
+          },
+          {
+            "word": "compact",
+            "startSec": 67.634,
+            "endSec": 68.22
+          },
+          {
+            "word": "blocked",
+            "startSec": 68.233,
+            "endSec": 68.59
+          },
+          {
+            "word": "receipt",
+            "startSec": 68.603,
+            "endSec": 68.986
+          },
+          {
+            "word": "on-chain",
+            "startSec": 68.998,
+            "endSec": 69.534
+          },
+          {
+            "word": "The",
+            "startSec": 69.904,
+            "endSec": 70.108
+          },
+          {
+            "word": "agent",
+            "startSec": 70.121,
+            "endSec": 70.504
+          },
+          {
+            "word": "reads",
+            "startSec": 70.516,
+            "endSec": 70.733
+          },
+          {
+            "word": "the",
+            "startSec": 70.746,
+            "endSec": 70.822
+          },
+          {
+            "word": "structured",
+            "startSec": 70.835,
+            "endSec": 71.371
+          },
+          {
+            "word": "error",
+            "startSec": 71.396,
+            "endSec": 71.703
+          },
+          {
+            "word": "switches",
+            "startSec": 72.085,
+            "endSec": 72.506
+          }
+        ]
+      },
+      {
+        "sceneId": "mcp",
+        "startSec": 72.519,
+        "endSec": 77.519,
+        "words": [
+          {
+            "word": "to",
+            "startSec": 72.519,
+            "endSec": 72.634
+          },
+          {
+            "word": "a",
+            "startSec": 72.646,
+            "endSec": 72.761
+          },
+          {
+            "word": "verified",
+            "startSec": 72.774,
+            "endSec": 73.386
+          },
+          {
+            "word": "vendor",
+            "startSec": 73.399,
+            "endSec": 73.731
+          },
+          {
+            "word": "with",
+            "startSec": 73.743,
+            "endSec": 73.884
+          },
+          {
+            "word": "a",
+            "startSec": 73.896,
+            "endSec": 73.935
+          },
+          {
+            "word": "zero-knowledge",
+            "startSec": 73.947,
+            "endSec": 74.674
+          },
+          {
+            "word": "EU",
+            "startSec": 74.802,
+            "endSec": 75.172
+          },
+          {
+            "word": "region",
+            "startSec": 75.185,
+            "endSec": 75.529
+          },
+          {
+            "word": "proof",
+            "startSec": 75.542,
+            "endSec": 75.912
+          },
+          {
+            "word": "revealing",
+            "startSec": 76.205,
+            "endSec": 76.677
+          },
+          {
+            "word": "zero",
+            "startSec": 76.69,
+            "endSec": 77.034
+          },
+          {
+            "word": "personal",
+            "startSec": 77.047,
+            "endSec": 77.519
+          }
+        ]
+      },
+      {
+        "sceneId": "mcp",
+        "startSec": 77.532,
+        "endSec": 80.465,
+        "words": [
+          {
+            "word": "data",
+            "startSec": 77.532,
+            "endSec": 77.889
+          },
+          {
+            "word": "and",
+            "startSec": 78.22,
+            "endSec": 78.348
+          },
+          {
+            "word": "settles",
+            "startSec": 78.361,
+            "endSec": 78.807
+          },
+          {
+            "word": "cleanly",
+            "startSec": 78.82,
+            "endSec": 79.266
+          },
+          {
+            "word": "with",
+            "startSec": 79.279,
+            "endSec": 79.432
+          },
+          {
+            "word": "sponsored",
+            "startSec": 79.445,
+            "endSec": 79.955
+          },
+          {
+            "word": "gas",
+            "startSec": 79.968,
+            "endSec": 80.465
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sceneId": "killswitch",
+    "audioStartSec": 86.4,
+    "audioDurationSec": 21.096,
+    "chunks": [
+      {
+        "sceneId": "killswitch",
+        "startSec": 86.5,
+        "endSec": 90.595,
+        "words": [
+          {
+            "word": "Owners",
+            "startSec": 86.5,
+            "endSec": 86.895
+          },
+          {
+            "word": "stay",
+            "startSec": 86.908,
+            "endSec": 87.202
+          },
+          {
+            "word": "in",
+            "startSec": 87.214,
+            "endSec": 87.316
+          },
+          {
+            "word": "control",
+            "startSec": 87.329,
+            "endSec": 87.673
+          },
+          {
+            "word": "mid-flight",
+            "startSec": 87.686,
+            "endSec": 88.196
+          },
+          {
+            "word": "Lower",
+            "startSec": 88.567,
+            "endSec": 88.924
+          },
+          {
+            "word": "the",
+            "startSec": 88.937,
+            "endSec": 89.001
+          },
+          {
+            "word": "max",
+            "startSec": 89.014,
+            "endSec": 89.371
+          },
+          {
+            "word": "spend",
+            "startSec": 89.384,
+            "endSec": 89.626
+          },
+          {
+            "word": "to",
+            "startSec": 89.639,
+            "endSec": 89.703
+          },
+          {
+            "word": "one",
+            "startSec": 89.715,
+            "endSec": 89.945
+          },
+          {
+            "word": "point",
+            "startSec": 89.958,
+            "endSec": 90.238
+          },
+          {
+            "word": "five",
+            "startSec": 90.251,
+            "endSec": 90.595
+          }
+        ]
+      },
+      {
+        "sceneId": "killswitch",
+        "startSec": 90.608,
+        "endSec": 95.927,
+        "words": [
+          {
+            "word": "CCD",
+            "startSec": 90.608,
+            "endSec": 91.361
+          },
+          {
+            "word": "and",
+            "startSec": 91.425,
+            "endSec": 91.527
+          },
+          {
+            "word": "hit",
+            "startSec": 91.539,
+            "endSec": 91.743
+          },
+          {
+            "word": "Save",
+            "startSec": 91.756,
+            "endSec": 92.113
+          },
+          {
+            "word": "rules",
+            "startSec": 92.126,
+            "endSec": 92.547
+          },
+          {
+            "word": "HumanLink",
+            "startSec": 92.904,
+            "endSec": 93.414
+          },
+          {
+            "word": "immediately",
+            "startSec": 93.491,
+            "endSec": 94.141
+          },
+          {
+            "word": "bumps",
+            "startSec": 94.154,
+            "endSec": 94.46
+          },
+          {
+            "word": "the",
+            "startSec": 94.473,
+            "endSec": 94.562
+          },
+          {
+            "word": "policy",
+            "startSec": 94.575,
+            "endSec": 95.098
+          },
+          {
+            "word": "to",
+            "startSec": 95.111,
+            "endSec": 95.213
+          },
+          {
+            "word": "version",
+            "startSec": 95.226,
+            "endSec": 95.608
+          },
+          {
+            "word": "two",
+            "startSec": 95.621,
+            "endSec": 95.927
+          }
+        ]
+      },
+      {
+        "sceneId": "killswitch",
+        "startSec": 95.94,
+        "endSec": 100.468,
+        "words": [
+          {
+            "word": "with",
+            "startSec": 95.94,
+            "endSec": 96.08
+          },
+          {
+            "word": "a",
+            "startSec": 96.093,
+            "endSec": 96.118
+          },
+          {
+            "word": "new",
+            "startSec": 96.131,
+            "endSec": 96.425
+          },
+          {
+            "word": "cryptographic",
+            "startSec": 96.437,
+            "endSec": 97.139
+          },
+          {
+            "word": "hash",
+            "startSec": 97.152,
+            "endSec": 97.623
+          },
+          {
+            "word": "Need",
+            "startSec": 97.993,
+            "endSec": 98.223
+          },
+          {
+            "word": "an",
+            "startSec": 98.236,
+            "endSec": 98.325
+          },
+          {
+            "word": "instant",
+            "startSec": 98.351,
+            "endSec": 98.682
+          },
+          {
+            "word": "stop",
+            "startSec": 98.695,
+            "endSec": 99.001
+          },
+          {
+            "word": "Hit",
+            "startSec": 99.371,
+            "endSec": 99.575
+          },
+          {
+            "word": "the",
+            "startSec": 99.588,
+            "endSec": 99.664
+          },
+          {
+            "word": "Emergency",
+            "startSec": 99.677,
+            "endSec": 100.251
+          },
+          {
+            "word": "kill",
+            "startSec": 100.264,
+            "endSec": 100.468
+          }
+        ]
+      },
+      {
+        "sceneId": "killswitch",
+        "startSec": 100.481,
+        "endSec": 104.856,
+        "words": [
+          {
+            "word": "switch",
+            "startSec": 100.481,
+            "endSec": 100.965
+          },
+          {
+            "word": "The",
+            "startSec": 101.335,
+            "endSec": 101.514
+          },
+          {
+            "word": "banner",
+            "startSec": 101.527,
+            "endSec": 101.871
+          },
+          {
+            "word": "turns",
+            "startSec": 101.884,
+            "endSec": 102.215
+          },
+          {
+            "word": "red",
+            "startSec": 102.228,
+            "endSec": 102.521
+          },
+          {
+            "word": "the",
+            "startSec": 102.828,
+            "endSec": 102.904
+          },
+          {
+            "word": "very",
+            "startSec": 102.917,
+            "endSec": 103.223
+          },
+          {
+            "word": "next",
+            "startSec": 103.236,
+            "endSec": 103.555
+          },
+          {
+            "word": "agent",
+            "startSec": 103.567,
+            "endSec": 103.873
+          },
+          {
+            "word": "call",
+            "startSec": 103.886,
+            "endSec": 104.243
+          },
+          {
+            "word": "is",
+            "startSec": 104.256,
+            "endSec": 104.371
+          },
+          {
+            "word": "blocked",
+            "startSec": 104.384,
+            "endSec": 104.766
+          },
+          {
+            "word": "on",
+            "startSec": 104.779,
+            "endSec": 104.856
+          }
+        ]
+      },
+      {
+        "sceneId": "killswitch",
+        "startSec": 104.868,
+        "endSec": 107.496,
+        "words": [
+          {
+            "word": "the",
+            "startSec": 104.868,
+            "endSec": 104.932
+          },
+          {
+            "word": "spot",
+            "startSec": 104.945,
+            "endSec": 105.353
+          },
+          {
+            "word": "and",
+            "startSec": 105.761,
+            "endSec": 105.863
+          },
+          {
+            "word": "one",
+            "startSec": 105.876,
+            "endSec": 106.067
+          },
+          {
+            "word": "click",
+            "startSec": 106.08,
+            "endSec": 106.399
+          },
+          {
+            "word": "brings",
+            "startSec": 106.412,
+            "endSec": 106.667
+          },
+          {
+            "word": "it",
+            "startSec": 106.68,
+            "endSec": 106.756
+          },
+          {
+            "word": "back",
+            "startSec": 106.769,
+            "endSec": 107.05
+          },
+          {
+            "word": "online",
+            "startSec": 107.062,
+            "endSec": 107.496
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sceneId": "explorer",
+    "audioStartSec": 112.4,
+    "audioDurationSec": 27.32,
+    "chunks": [
+      {
+        "sceneId": "explorer",
+        "startSec": 112.5,
+        "endSec": 117.258,
+        "words": [
+          {
+            "word": "Anyone",
+            "startSec": 112.5,
+            "endSec": 113.1
+          },
+          {
+            "word": "a",
+            "startSec": 113.482,
+            "endSec": 113.508
+          },
+          {
+            "word": "vendor",
+            "startSec": 113.52,
+            "endSec": 113.916
+          },
+          {
+            "word": "a",
+            "startSec": 114.235,
+            "endSec": 114.273
+          },
+          {
+            "word": "partner",
+            "startSec": 114.286,
+            "endSec": 114.796
+          },
+          {
+            "word": "or",
+            "startSec": 115.051,
+            "endSec": 115.191
+          },
+          {
+            "word": "a",
+            "startSec": 115.204,
+            "endSec": 115.255
+          },
+          {
+            "word": "regulator",
+            "startSec": 115.268,
+            "endSec": 115.918
+          },
+          {
+            "word": "can",
+            "startSec": 116.02,
+            "endSec": 116.173
+          },
+          {
+            "word": "inspect",
+            "startSec": 116.186,
+            "endSec": 116.671
+          },
+          {
+            "word": "an",
+            "startSec": 116.684,
+            "endSec": 116.786
+          },
+          {
+            "word": "agent",
+            "startSec": 116.798,
+            "endSec": 117.181
+          },
+          {
+            "word": "in",
+            "startSec": 117.194,
+            "endSec": 117.258
+          }
+        ]
+      },
+      {
+        "sceneId": "explorer",
+        "startSec": 117.27,
+        "endSec": 123.866,
+        "words": [
+          {
+            "word": "the",
+            "startSec": 117.27,
+            "endSec": 117.347
+          },
+          {
+            "word": "Public",
+            "startSec": 117.36,
+            "endSec": 117.73
+          },
+          {
+            "word": "Receipt",
+            "startSec": 117.742,
+            "endSec": 118.074
+          },
+          {
+            "word": "Explorer",
+            "startSec": 118.087,
+            "endSec": 118.648
+          },
+          {
+            "word": "Search",
+            "startSec": 119.019,
+            "endSec": 119.389
+          },
+          {
+            "word": "ccd-agent-001",
+            "startSec": 119.402,
+            "endSec": 122.093
+          },
+          {
+            "word": "to",
+            "startSec": 122.106,
+            "endSec": 122.182
+          },
+          {
+            "word": "view",
+            "startSec": 122.195,
+            "endSec": 122.412
+          },
+          {
+            "word": "its",
+            "startSec": 122.425,
+            "endSec": 122.552
+          },
+          {
+            "word": "full",
+            "startSec": 122.565,
+            "endSec": 122.82
+          },
+          {
+            "word": "rule",
+            "startSec": 122.833,
+            "endSec": 123.049
+          },
+          {
+            "word": "history",
+            "startSec": 123.062,
+            "endSec": 123.611
+          },
+          {
+            "word": "and",
+            "startSec": 123.751,
+            "endSec": 123.866
+          }
+        ]
+      },
+      {
+        "sceneId": "explorer",
+        "startSec": 123.904,
+        "endSec": 128.917,
+        "words": [
+          {
+            "word": "every",
+            "startSec": 123.904,
+            "endSec": 124.159
+          },
+          {
+            "word": "approved",
+            "startSec": 124.172,
+            "endSec": 124.746
+          },
+          {
+            "word": "or",
+            "startSec": 124.822,
+            "endSec": 124.95
+          },
+          {
+            "word": "blocked",
+            "startSec": 124.963,
+            "endSec": 125.32
+          },
+          {
+            "word": "receipt",
+            "startSec": 125.333,
+            "endSec": 125.83
+          },
+          {
+            "word": "Click",
+            "startSec": 126.2,
+            "endSec": 126.532
+          },
+          {
+            "word": "Verify",
+            "startSec": 126.544,
+            "endSec": 127.067
+          },
+          {
+            "word": "receipt",
+            "startSec": 127.08,
+            "endSec": 127.475
+          },
+          {
+            "word": "to",
+            "startSec": 127.488,
+            "endSec": 127.578
+          },
+          {
+            "word": "match",
+            "startSec": 127.59,
+            "endSec": 127.896
+          },
+          {
+            "word": "the",
+            "startSec": 127.909,
+            "endSec": 127.998
+          },
+          {
+            "word": "policy",
+            "startSec": 128.011,
+            "endSec": 128.56
+          },
+          {
+            "word": "hash",
+            "startSec": 128.572,
+            "endSec": 128.917
+          }
+        ]
+      },
+      {
+        "sceneId": "explorer",
+        "startSec": 128.93,
+        "endSec": 135.639,
+        "words": [
+          {
+            "word": "directly",
+            "startSec": 128.93,
+            "endSec": 129.44
+          },
+          {
+            "word": "against",
+            "startSec": 129.453,
+            "endSec": 129.835
+          },
+          {
+            "word": "Concordium",
+            "startSec": 129.848,
+            "endSec": 130.613
+          },
+          {
+            "word": "Testnet",
+            "startSec": 130.626,
+            "endSec": 131.187
+          },
+          {
+            "word": "open",
+            "startSec": 131.595,
+            "endSec": 131.799
+          },
+          {
+            "word": "the",
+            "startSec": 131.812,
+            "endSec": 131.876
+          },
+          {
+            "word": "transaction",
+            "startSec": 131.889,
+            "endSec": 132.68
+          },
+          {
+            "word": "on",
+            "startSec": 132.692,
+            "endSec": 132.794
+          },
+          {
+            "word": "CCDExplorer",
+            "startSec": 132.807,
+            "endSec": 134.006
+          },
+          {
+            "word": "or",
+            "startSec": 134.338,
+            "endSec": 134.465
+          },
+          {
+            "word": "download",
+            "startSec": 134.478,
+            "endSec": 135.001
+          },
+          {
+            "word": "a",
+            "startSec": 135.014,
+            "endSec": 135.078
+          },
+          {
+            "word": "one-click",
+            "startSec": 135.09,
+            "endSec": 135.639
+          }
+        ]
+      },
+      {
+        "sceneId": "explorer",
+        "startSec": 135.715,
+        "endSec": 139.72,
+        "words": [
+          {
+            "word": "EU",
+            "startSec": 135.715,
+            "endSec": 136.111
+          },
+          {
+            "word": "AI",
+            "startSec": 136.149,
+            "endSec": 136.532
+          },
+          {
+            "word": "Act",
+            "startSec": 136.557,
+            "endSec": 136.863
+          },
+          {
+            "word": "Article",
+            "startSec": 136.876,
+            "endSec": 137.284
+          },
+          {
+            "word": "12",
+            "startSec": 137.297,
+            "endSec": 137.68
+          },
+          {
+            "word": "audit",
+            "startSec": 137.705,
+            "endSec": 137.998
+          },
+          {
+            "word": "report",
+            "startSec": 138.011,
+            "endSec": 138.381
+          },
+          {
+            "word": "with",
+            "startSec": 138.394,
+            "endSec": 138.521
+          },
+          {
+            "word": "zero",
+            "startSec": 138.534,
+            "endSec": 138.866
+          },
+          {
+            "word": "personal",
+            "startSec": 138.879,
+            "endSec": 139.363
+          },
+          {
+            "word": "data",
+            "startSec": 139.376,
+            "endSec": 139.72
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sceneId": "closing",
+    "audioStartSec": 142.4,
+    "audioDurationSec": 11.223,
+    "chunks": [
+      {
+        "sceneId": "closing",
+        "startSec": 142.5,
+        "endSec": 148.509,
+        "words": [
+          {
+            "word": "Every",
+            "startSec": 142.5,
+            "endSec": 142.844
+          },
+          {
+            "word": "rule",
+            "startSec": 142.857,
+            "endSec": 143.087
+          },
+          {
+            "word": "versioned",
+            "startSec": 143.1,
+            "endSec": 143.559
+          },
+          {
+            "word": "Every",
+            "startSec": 143.93,
+            "endSec": 144.261
+          },
+          {
+            "word": "payment",
+            "startSec": 144.274,
+            "endSec": 144.669
+          },
+          {
+            "word": "gated",
+            "startSec": 144.682,
+            "endSec": 145.039
+          },
+          {
+            "word": "Every",
+            "startSec": 145.409,
+            "endSec": 145.754
+          },
+          {
+            "word": "receipt",
+            "startSec": 145.766,
+            "endSec": 146.123
+          },
+          {
+            "word": "verifiable",
+            "startSec": 146.136,
+            "endSec": 146.914
+          },
+          {
+            "word": "on",
+            "startSec": 146.927,
+            "endSec": 147.042
+          },
+          {
+            "word": "Concordium",
+            "startSec": 147.055,
+            "endSec": 147.731
+          },
+          {
+            "word": "Try",
+            "startSec": 148.101,
+            "endSec": 148.394
+          },
+          {
+            "word": "it",
+            "startSec": 148.407,
+            "endSec": 148.509
+          }
+        ]
+      },
+      {
+        "sceneId": "closing",
+        "startSec": 148.521,
+        "endSec": 150.435,
+        "words": [
+          {
+            "word": "live",
+            "startSec": 148.521,
+            "endSec": 148.776
+          },
+          {
+            "word": "at",
+            "startSec": 148.789,
+            "endSec": 148.866
+          },
+          {
+            "word": "human-link-eight",
+            "startSec": 148.879,
+            "endSec": 149.58
+          },
+          {
+            "word": ".",
+            "startSec": 149.593,
+            "endSec": 149.797
+          },
+          {
+            "word": "vercel",
+            "startSec": 149.81,
+            "endSec": 150.192
+          },
+          {
+            "word": ".",
+            "startSec": 150.205,
+            "endSec": 150.435
+          }
+        ]
+      },
+      {
+        "sceneId": "closing",
+        "startSec": 150.447,
+        "endSec": 153.623,
+        "words": [
+          {
+            "word": "app.",
+            "startSec": 150.447,
+            "endSec": 150.728
+          },
+          {
+            "word": "HumanLink",
+            "startSec": 151.098,
+            "endSec": 151.659
+          },
+          {
+            "word": "verify",
+            "startSec": 151.799,
+            "endSec": 152.335
+          },
+          {
+            "word": "guard",
+            "startSec": 152.692,
+            "endSec": 153.075
+          },
+          {
+            "word": "prove",
+            "startSec": 153.228,
+            "endSec": 153.623
+          }
+        ]
+      }
+    ]
+  }
+]

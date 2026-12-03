@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="96" viewBox="0 0 420 96" fill="none">
+  <g transform="translate(12 14) scale(2)" stroke="#E8375F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 29 15 17 9 6M15 17l12 12M15 17 28 5" />
+    <circle cx="9" cy="6" r="2.2" fill="#E8375F" />
+    <circle cx="28" cy="5" r="2.2" fill="#E8375F" />
+    <circle cx="27" cy="29" r="2.2" fill="#E8375F" />
+    <circle cx="5" cy="29" r="2.2" fill="#E8375F" />
+  </g>
+  <text x="96" y="66" fill="#E8375F" font-family="Outfit, Inter, system-ui, sans-serif" font-size="56" font-weight="500" letter-spacing="-1">humanlink</text>
+</svg>

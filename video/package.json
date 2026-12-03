@@ -1,0 +1,22 @@
+{
+  "name": "humanlink-demo-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:16x9": "remotion render src/index.ts HumanLinkDemo16x9 out/humanlink-demo-16x9.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p",
+    "render:9x16": "remotion render src/index.ts HumanLinkDemo9x16 out/humanlink-demo-9x16.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p",
+    "still": "remotion still src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.290",
+    "@remotion/google-fonts": "4.0.290",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.2"
+  }
+}
